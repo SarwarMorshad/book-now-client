@@ -138,6 +138,22 @@
   }
 }
 
+/* The footer is a ticket: a round notch on each side, where the stub would tear off. */
+.footer-tear {
+  @apply relative overflow-hidden;
+}
+.footer-tear::before,
+.footer-tear::after {
+  @apply absolute top-0 h-full rounded-full bg-cream content-[""];
+  aspect-ratio: 1;
+}
+.footer-tear::before {
+  @apply left-0 -translate-x-1/2;
+}
+.footer-tear::after {
+  @apply right-0 translate-x-1/2;
+}
+
 /* Painted pictures fade into the sand colour behind them */
 .art {
   @apply block w-full object-cover;
