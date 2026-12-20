@@ -1,50 +1,24 @@
-import { count } from "./format";
+import { count, money } from "./format";
 
-/**
- * How the seats are laid out for each way to travel.
- * `row` draws one row: "x" is a seat and "_" is the aisle. `section` is how many seats are drawn at once:
- * a coach, a deck or a block of rows. `most` is the server's limit for one trip.
- *
- * The server knows every seat as a number from 1. `label` turns it into what people read on the seat.
- */
-export const PLANS = {
-  bus: {
-    most: 40,
-    row: "xx_xx",
-    section: 40,
-    label: (seat) => String(seat),
-  },
-  train: {
-    most: 900,
-    row: "xx_xxx",
-    section: 60,
-    sectionName: (index) => `Coach ${letter(index)}`,
-    label: (seat) => `${letter(Math.floor((seat - 1) / 60))}${((seat - 1) % 60) + 1}`,
-  },
-  launch: {
-    most: 600,
-    row: "x_xxx_x",
-    section: 75,
-    sectionName: (index) => `Deck ${index + 1}`,
-    label: (seat) => String(seat),
-  },
-  plane: {
-    most: 240,
-    row: "xx_xx",
-    section: 60,
-    sectionName: (index) => `Rows ${index * 15 + 1} to ${index * 15 + 15}`,
-    label: (seat) => `${Math.ceil(seat / 4)}${letter((seat - 1) % 4)}`,
-  },
+const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** "Seats A5, A6" or "Cabin DA3". */
+export const placesOf = ({ selectedSeats, quantity, item = "seat" }) => {
+  if (!selectedSeats?.length) return count(quantity, item);
+  return `${capital(item)}${selectedSeats.length > 1 ? "s" : ""} ${selectedSeats.join(", ")}`;
 };
 
-function letter(index) {
-  return String.fromCharCode(65 + index);
-}
-
-/** "Seats 5, 12" or "Seats A5, B12". Older bookings have no seat numbers, so they show how many. */
-export const seatsOf = ({ selectedSeats, quantity, ticket }) => {
-  const seats = [...(selectedSeats ?? [])].map(Number).sort((a, b) => a - b);
-  if (!seats.length) return count(quantity, "seat");
-  const { label } = PLANS[ticket?.transportType] ?? PLANS.bus;
-  return `${seats.length > 1 ? "Seats" : "Seat"} ${seats.map(label).join(", ")}`;
+/** The same with the class in front: "1st class AC, seats A5, A6". */
+export const seatsOf = (booking) => {
+  const places = placesOf(booking);
+  if (!booking.className) return places;
+  return `${booking.className}, ${places.charAt(0).toLowerCase()}${places.slice(1)}`;
 };
+
+/** "From $9" when a trip has classes with different prices. */
+export const priceOf = ({ classes = [], price }) =>
+  classes.some((kind) => kind.price !== price) ? `From ${money(price)}` : money(price);
+
+/** The classes of a trip in a few words, for lists. */
+export const classesOf = ({ classes = [] }) =>
+  classes.length > 3 ? `${classes.length} classes` : classes.map(({ name }) => name).join(", ");

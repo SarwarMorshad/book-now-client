@@ -1,21 +1,21 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import Button from "../../components/Button";
 import { Field, FormError, Select } from "../../components/Form";
 import PhotoField from "../../components/PhotoField";
+import QueryView from "../../components/QueryView";
 import { errorText } from "../../services/api";
-import { addTicket, updateTicket } from "../../services/tickets";
+import { addTicket, getClassGuide, updateTicket } from "../../services/tickets";
 import { canUpload } from "../../services/upload";
 import { MODES } from "../../utils/modes";
-import { PLANS } from "../../utils/seats";
 import { dayOf, departsAt } from "../../utils/trips";
+import ClassFields from "./ClassFields";
 
 const LIST = "/dashboard/vendor/tickets";
 const PERKS = [
-  "Air Conditioning",
   "Free WiFi",
   "Meals Included",
   "Charging Ports",
@@ -32,6 +32,10 @@ const PERKS = [
   "Laundry Service",
 ];
 const MODE_OPTIONS = Object.entries(MODES).map(([value, { label }]) => [value, label]);
+const FLIGHT_OPTIONS = [
+  ["domestic", "Domestic"],
+  ["international", "International"],
+];
 const GROW = "flex-[1_1_200px]";
 
 const needed = (message) => ({ validate: (value) => value.trim() !== "" || message });
@@ -40,18 +44,27 @@ const inFuture = (departureTime, { departureDate }) =>
 
 const Row = ({ children }) => <div className="flex flex-wrap gap-5">{children}</div>;
 
-/** `ticket` is the one being changed, or undefined for a new one. */
-const TicketForm = ({ ticket }) => {
+/** The chosen classes in the form the server expects. */
+const classesFrom = ({ picked, classes }, kinds) =>
+  kinds
+    .filter(({ key }) => [picked].flat().includes(key))
+    .map(({ key, unit }) => ({
+      key,
+      price: Number(classes[key].price),
+      ...(unit && { units: Number(classes[key].units) }),
+    }));
+
+const FormFields = ({ ticket, guide }) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [imageUrl, setImageUrl] = useState(ticket?.imageUrl ?? "");
   const [uploading, setUploading] = useState(false);
-  const fewest = ticket ? 0 : 1;
   const {
     register,
     handleSubmit,
     control,
-    formState: { errors, dirtyFields },
+    setValue,
+    formState: { errors },
   } = useForm({
     defaultValues: {
       title: ticket?.title ?? "",
@@ -60,14 +73,18 @@ const TicketForm = ({ ticket }) => {
       transportType: ticket?.transportType ?? "bus",
       departureDate: dayOf(ticket),
       departureTime: ticket?.departureTime ?? "",
-      price: ticket?.price ?? "",
-      quantity: ticket?.quantity ?? "",
+      flightType: ticket?.flightType ?? "domestic",
+      picked: ticket?.transportType === "bus" ? ticket.classes[0]?.key : (ticket?.classes.map(({ key }) => key) ?? ""),
+      classes: Object.fromEntries((ticket?.classes ?? []).map(({ key, price, units }) => [key, { price, units }])),
+      isClosed: ticket?.isClosed ?? false,
       perks: ticket?.perks ?? [],
     },
   });
 
-  const mode = useWatch({ control, name: "transportType" });
-  const limit = `A ${mode} can have at most ${PLANS[mode].most} seats.`;
+  const [mode, flightType] = useWatch({ control, name: ["transportType", "flightType"] });
+  const kinds = guide[mode].filter(({ flight }) => mode !== "plane" || !flight || flight === flightType);
+  // A bus has one type and the others a list, so the choice starts again with each way to travel.
+  const clearClasses = (event) => setValue("picked", event.target.value === "bus" ? "" : []);
 
   const save = useMutation({
     mutationFn: (values) => (ticket ? updateTicket(ticket._id, values) : addTicket(values)),
@@ -82,20 +99,19 @@ const TicketForm = ({ ticket }) => {
 
   const submit = (values) =>
     save.mutate({
-      ...values,
+      transportType: values.transportType,
+      flightType: values.transportType === "plane" ? values.flightType : null,
+      departureDate: values.departureDate,
+      departureTime: values.departureTime,
+      perks: values.perks,
+      isClosed: values.isClosed,
+      classes: classesFrom(values, kinds),
       title: values.title.trim(),
       fromLocation: values.fromLocation.trim(),
       toLocation: values.toLocation.trim(),
-      price: Number(values.price),
-      // Left out when unchanged, so it can't undo a sale made while this page was open.
-      quantity: ticket && !dirtyFields.quantity ? undefined : Number(values.quantity),
       imageUrl,
     });
 
-  const seatsFit = (value, { transportType }) => {
-    if (!Number.isInteger(Number(value))) return "Use a whole number.";
-    return Number(value) <= PLANS[transportType].most || limit;
-  };
   // Older tickets can have extras that are not on our list. Show them so editing does not lose them.
   const perks = [...new Set([...PERKS, ...(ticket?.perks ?? [])])];
 
@@ -124,7 +140,20 @@ const TicketForm = ({ ticket }) => {
         />
       </Row>
       <Row>
-        <Select label="Travel by" className={GROW} options={MODE_OPTIONS} {...register("transportType")} />
+        <Select
+          label="Travel by"
+          className={GROW}
+          options={MODE_OPTIONS}
+          {...register("transportType", { onChange: clearClasses })}
+        />
+        {mode === "plane" && (
+          <Select
+            label="Flight"
+            className={GROW}
+            options={FLIGHT_OPTIONS}
+            {...register("flightType", { onChange: () => setValue("picked", []) })}
+          />
+        )}
         <Field
           label="Date"
           type="date"
@@ -141,33 +170,14 @@ const TicketForm = ({ ticket }) => {
           {...register("departureTime", { required: "Choose the time.", validate: inFuture })}
         />
       </Row>
-      <Row>
-        <Field
-          label="Price for one seat, in US dollars"
-          type="number"
-          inputMode="decimal"
-          step="0.01"
-          className={GROW}
-          error={errors.price?.message}
-          {...register("price", {
-            required: "Enter the price.",
-            min: { value: 1, message: "The price must be at least $1." },
-          })}
-        />
-        <Field
-          label={ticket ? "Seats still for sale" : "Seats for sale"}
-          type="number"
-          inputMode="numeric"
-          className={GROW}
-          hint={ticket ? "Count the seats people asked for but have not paid." : limit}
-          error={errors.quantity?.message}
-          {...register("quantity", {
-            required: "Enter the number of seats.",
-            min: { value: fewest, message: `Use ${fewest} or more.` },
-            validate: seatsFit,
-          })}
-        />
-      </Row>
+      <ClassFields
+        key={mode}
+        kinds={kinds}
+        isBus={mode === "bus"}
+        register={register}
+        control={control}
+        errors={errors}
+      />
       <fieldset>
         <legend className="pb-2 text-base font-semibold">On board</legend>
         <div className="flex flex-wrap gap-x-7 gap-y-1">
@@ -188,6 +198,15 @@ const TicketForm = ({ ticket }) => {
           onBusy={setUploading}
         />
       )}
+      {ticket && (
+        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2.5">
+          <input type="checkbox" className="size-[22px] accent-olive" {...register("isClosed")} />
+          <span>
+            <span className="block font-semibold">Stop selling this trip</span>
+            <span className="t-small text-mute">People who already booked keep their seats.</span>
+          </span>
+        </label>
+      )}
       <FormError>{save.isError && errorText(save.error)}</FormError>
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={save.isPending || uploading}>
@@ -198,6 +217,16 @@ const TicketForm = ({ ticket }) => {
         </Button>
       </div>
     </form>
+  );
+};
+
+/** `ticket` is the one being changed, or undefined for a new one. */
+const TicketForm = ({ ticket }) => {
+  const guide = useQuery({ queryKey: ["class-guide"], queryFn: getClassGuide, staleTime: Infinity });
+  return (
+    <QueryView query={guide} loading="Loading the form">
+      {(data) => <FormFields ticket={ticket} guide={data} />}
+    </QueryView>
   );
 };
 

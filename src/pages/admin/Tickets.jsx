@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import ActionButton from "../../components/ActionButton";
+import ClassPrices from "../../components/ClassPrices";
 import DataTable, { Actions, TwoLines } from "../../components/DataTable";
 import ListFilter from "../../components/ListFilter";
 import Notice from "../../components/Notice";
@@ -9,15 +10,14 @@ import TripCell from "../../components/TripCell";
 import { useListFilter } from "../../hooks/useListFilter";
 import DashboardHeading from "../../layouts/DashboardHeading";
 import { approveTicket, getAllTickets, rejectTicket, toggleOnHome } from "../../services/admin";
-import { money } from "../../utils/format";
 import { routeOf } from "../../utils/trips";
 
 const COLUMNS = [
-  { label: "Trip", width: 26 },
-  { label: "Sold by", width: 21 },
-  { label: "Price", width: 10, num: true },
-  { label: "Status", width: 16 },
-  { label: "", width: 27, num: true },
+  { label: "Trip", width: 23 },
+  { label: "Sold by", width: 18 },
+  { label: "Price", width: 24 },
+  { label: "Status", width: 12 },
+  { label: "", width: 23, num: true },
 ];
 const SHOW = [
   ["all", "All tickets"],
@@ -76,7 +76,7 @@ const rowFor = (ticket) => ({
   cells: [
     <TripCell trip={ticket} showMode />,
     <TwoLines top={ticket.vendorName} bottom={ticket.vendorEmail} />,
-    money(ticket.price),
+    <ClassPrices classes={ticket.classes} />,
     <TicketStatus status={ticket.verificationStatus} />,
     <Actions>
       {TESTS.pending(ticket) && <RejectButton ticket={ticket} />}
