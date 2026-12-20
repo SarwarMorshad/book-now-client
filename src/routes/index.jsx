@@ -30,7 +30,8 @@ const MOVED = {
   "dashboard/admin/profile": "/profile",
   "dashboard/vendor/add-ticket": "/dashboard/vendor/tickets/new",
   "dashboard/vendor/my-tickets": "/dashboard/vendor/tickets",
-  "dashboard/vendor/booking-requests": "/dashboard/vendor/requests",
+  "dashboard/vendor/booking-requests": "/dashboard/vendor/bookings",
+  "dashboard/vendor/requests": "/dashboard/vendor/bookings",
   "dashboard/vendor/revenue": "/dashboard/vendor/sales",
   "dashboard/admin/manage-tickets": "/dashboard/admin/tickets",
   "dashboard/admin/manage-users": "/dashboard/admin/people",
@@ -65,9 +66,9 @@ const router = createBrowserRouter([
           {
             element: <RequireAuth />,
             children: [
+              { path: "tickets/:ticketId/book", ...page(() => import("../pages/account/Passengers")) },
               { path: "my-bookings", ...page(() => import("../pages/account/MyBookings")) },
               { path: "my-bookings/:bookingId/pay", ...page(() => import("../pages/account/Pay")) },
-              { path: "my-bookings/:bookingId/not-paid", ...page(() => import("../pages/account/NotPaid")) },
               { path: "my-bookings/:bookingId/ticket", ...page(() => import("../pages/account/PaidTicket")) },
               { path: "payments", ...page(() => import("../pages/account/Payments")) },
               { path: "profile", ...page(() => import("../pages/account/Profile")) },
@@ -84,7 +85,7 @@ const router = createBrowserRouter([
           {
             ...dashboardLayout,
             children: [
-              { path: "requests", ...page(() => import("../pages/vendor/Requests")) },
+              { path: "bookings", ...page(() => import("../pages/vendor/Bookings")) },
               { path: "tickets", ...page(() => import("../pages/vendor/MyTickets")) },
               { path: "tickets/new", ...page(() => import("../pages/vendor/NewTicket")) },
               { path: "tickets/:ticketId", ...page(() => import("../pages/vendor/EditTicket")) },

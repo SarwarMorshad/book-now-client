@@ -8,12 +8,12 @@ const STEPS = [
   ["Create an account", "It is the same account travellers use. Confirm your email address."],
   ["Get selling turned on", "An admin does this for your account. Your dashboard appears after that."],
   ["Add your tickets", "Enter the route, time, price and seats. An admin checks each ticket before it goes on sale."],
-  ["Answer requests", "Accept or decline each one. The traveller pays after you accept."],
+  ["Get paid bookings", "Travellers pay when they book. You see who sits where and a phone number for each booking."],
 ];
 
 const YOURS = [
   ["Your prices", "You set the price of a seat, and you can change the ticket later."],
-  ["Your passengers", "Nobody gets a seat until you accept their request."],
+  ["Your passengers", "The name on every seat, ready before the trip leaves."],
   ["Your numbers", "The sales page shows your paid bookings and what they add up to."],
 ];
 

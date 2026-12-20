@@ -17,10 +17,11 @@ const Status = ({ look, className, children }) => {
 };
 
 const BOOKING = {
-  pending: ["waiting", "Waiting"],
-  accepted: ["done", "Accepted"],
+  held: ["waiting", "Waiting for payment"],
   paid: ["done", "Paid"],
-  rejected: ["off", "Declined"],
+  expired: ["off", "Time ran out"],
+  cancelled: ["off", "Let go"],
+  refunded: ["off", "Refunded"],
 };
 export const BookingStatus = ({ status }) => {
   const [look, label] = BOOKING[status] ?? ["waiting", status];

@@ -8,24 +8,27 @@ import Title from "../../components/Title";
 const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL;
 
 const STEPS = [
-  ["Request your seats", "Pick a trip and your seats. You pay nothing yet."],
-  ["The vendor accepts", "The stub of your ticket turns gold. Now you can pay."],
-  ["Pay and travel", "The whole ticket turns green. Open it and show it when you board."],
+  ["Choose your seats", "Pick a trip, a class and your seats, then enter who is travelling."],
+  ["Pay within 15 minutes", "We hold your seats while you pay by card. If time runs out, they go back on sale."],
+  ["Travel", "Your ticket is ready as soon as you pay. Open it and show it when you board."],
 ];
 
 const QUESTIONS = [
-  ["When do I pay?", "After the vendor accepts your request. Until then you are not charged."],
+  [
+    "When do I pay?",
+    "Right after you choose your seats and enter the passengers. We hold the seats for 15 minutes, and nothing is charged until you pay.",
+  ],
   [
     "Can I cancel?",
-    "Yes, until the vendor accepts your request. Open My bookings from the profile icon at the top and choose Cancel request.",
+    "Before you pay, choose Let these seats go on the payment page. A paid ticket can't be cancelled on the website yet, so contact the vendor.",
   ],
   [
     "Where is my ticket?",
     "In My bookings, under the profile icon at the top. A paid ticket is green and has an Open ticket button.",
   ],
   [
-    "Why was my request declined?",
-    "The vendor could not give you those seats. You were not charged, so you can choose another trip.",
+    "Why was my payment given back?",
+    "You paid after your 15 minutes ran out, and someone else had taken the seats by then. The money goes back to your card.",
   ],
   [
     "How do I sell tickets?",

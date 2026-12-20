@@ -17,6 +17,24 @@ const Detail = ({ name, children }) => (
   </div>
 );
 
+/** Who sits where. Older bookings have no names, so the account holder stands for everyone. */
+const Passengers = ({ booking, fallback }) => {
+  const names = booking.passengers ?? [];
+  return (
+    <div className="flex flex-col gap-3 border-t-2 border-dashed border-cream pt-8">
+      <h2 className="t-small">{names.length > 1 ? "Passengers" : "Passenger"}</h2>
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-x-6 gap-y-2">
+        {(names.length ? names : [{ name: fallback }]).map(({ name }, i) => (
+          <li key={booking.selectedSeats[i] ?? i} className="flex gap-3 text-xl font-semibold">
+            {booking.selectedSeats[i] && <span className="min-w-[3ch] tabular-nums">{booking.selectedSeats[i]}</span>}
+            <span className="min-w-0 break-words">{name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
 /** The ticket to show when boarding. It can be printed or saved as a PDF from the browser. */
 const PaidTicket = () => {
   const { user } = useAuth();
@@ -41,7 +59,6 @@ const PaidTicket = () => {
                 </div>
                 <h1 className="t-h1 break-words">{routeOf(trip)}</h1>
                 <dl className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-6 border-t-2 border-dashed border-cream pt-8">
-                  <Detail name="Traveller">{user.name}</Detail>
                   <Detail name="Leaves">
                     {trip ? `${longDay(trip.departureDate)}, ${trip.departureTime}` : "Ask the vendor"}
                   </Detail>
@@ -53,6 +70,7 @@ const PaidTicket = () => {
                     {money(booking.totalPrice)}, {onDate(booking.paidAt ?? booking.updatedAt)}
                   </Detail>
                 </dl>
+                <Passengers booking={booking} fallback={user.name} />
               </article>
               <div className="no-print flex flex-wrap items-center gap-5">
                 <Button onClick={() => window.print()}>Print or save as PDF</Button>
