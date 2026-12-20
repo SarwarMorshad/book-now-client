@@ -21,13 +21,16 @@ const COLUMNS = [
 ];
 const SHOW = [
   ["all", "All bookings"],
-  ["pending", "Waiting"],
-  ["accepted", "Accepted"],
+  ["held", "Waiting for payment"],
   ["paid", "Paid"],
-  ["rejected", "Declined"],
+  ["refunded", "Refunded"],
+  ["unpaid", "Not paid"],
 ];
-const is = (status) => (booking) => booking.status === status;
-const TESTS = { pending: is("pending"), accepted: is("accepted"), paid: is("paid"), rejected: is("rejected") };
+const is =
+  (...statuses) =>
+  (booking) =>
+    statuses.includes(booking.status);
+const TESTS = { held: is("held"), paid: is("paid"), refunded: is("refunded"), unpaid: is("expired", "cancelled") };
 const textOf = ({ user, ticket, ...booking }) =>
   [bookingNumber(booking), user?.name, user?.email, routeOf(ticket), ticket?.vendorName].join(" ");
 

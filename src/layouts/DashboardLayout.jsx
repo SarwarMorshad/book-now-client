@@ -6,7 +6,7 @@ import Brand from "./Brand";
 
 const LINKS = {
   vendor: [
-    ["requests", "Requests"],
+    ["bookings", "Bookings"],
     ["tickets", "My tickets"],
     ["sales", "Sales"],
   ],

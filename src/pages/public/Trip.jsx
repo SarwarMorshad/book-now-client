@@ -73,7 +73,7 @@ const TripDetails = ({ trip }) => (
       )}
       <h2 className="t-h3">Sold by {trip.vendorName}</h2>
       <p className="max-w-[60ch] text-mute">
-        The vendor checks your request before you pay. You can cancel your request until the vendor accepts it.
+        Choose your seats, enter who is travelling and pay by card. We hold your seats for 15 minutes while you pay.
       </p>
       <Photo trip={trip} />
     </div>

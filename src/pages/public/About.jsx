@@ -5,7 +5,7 @@ import PosterLayout from "../../layouts/PosterLayout";
 
 const ROLES = [
   ["Travellers", "Compare trips and keep every ticket in one list."],
-  ["Vendors", "Set your own trips and prices, and accept each request yourself."],
+  ["Vendors", "Set your own trips and prices, and see every passenger who has paid."],
   ["Admins", "Check every ticket before it goes on sale, and remove vendors who cheat."],
 ];
 
