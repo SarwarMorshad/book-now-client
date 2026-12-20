@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   GoogleAuthProvider,
+  applyActionCode,
+  checkActionCode,
+  confirmPasswordReset,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   sendEmailVerification,
@@ -9,6 +12,7 @@ import {
   signInWithPopup,
   signOut,
   updateProfile,
+  verifyPasswordResetCode,
 } from "firebase/auth";
 import api, { onSessionEnd, startSession } from "../services/api";
 import { auth } from "../utils/firebase";
@@ -20,6 +24,9 @@ const proofOf = async (account) => {
   const { token, claims } = await account.getIdTokenResult();
   return claims.email_verified ? token : account.getIdToken(true);
 };
+
+/** The email's link, and where Firebase's own page leads back to. */
+const sendLink = (account) => sendEmailVerification(account, { url: `${window.location.origin}/check-email` });
 
 const savedUser = () => {
   try {
@@ -101,7 +108,7 @@ const AuthProvider = ({ children }) => {
     const enter = async ({ user: account }) => {
       if (!account.emailVerified) {
         // Accounts from before we asked for this never got a link. Too many tries is fine: one was sent already.
-        await sendEmailVerification(account).catch(() => {});
+        await sendLink(account).catch(() => {});
         return null;
       }
       try {
@@ -111,18 +118,43 @@ const AuthProvider = ({ children }) => {
         throw error;
       }
     };
+    const logIn = async (email, password) => enter(await signInWithEmailAndPassword(auth, email, password));
+
+    // Asks Firebase again, since the link may have been opened elsewhere. Gives back the person, or null.
+    const enterIfConfirmed = async () => {
+      const account = auth.currentUser;
+      if (!account) return null;
+      await account.reload();
+      return account.emailVerified ? enterServer(account) : null;
+    };
+    const confirmEmail = async (code) => {
+      try {
+        const { data } = await checkActionCode(auth, code);
+        await applyActionCode(auth, code);
+        return data.email === auth.currentUser?.email ? await enterIfConfirmed() : null;
+      } catch (error) {
+        // A used link is fine when it already did its work, for example after a second click.
+        const person = error.code?.endsWith("-action-code") && (await enterIfConfirmed());
+        if (person) return person;
+        throw error;
+      }
+    };
 
     return {
       user,
       loading,
-      logIn: async (email, password) => enter(await signInWithEmailAndPassword(auth, email, password)),
+      logIn,
       logInWithGoogle: async () => enter(await signInWithPopup(auth, new GoogleAuthProvider())),
       signUp: async ({ name, email, password }) => {
         const { user: account } = await createUserWithEmailAndPassword(auth, email, password);
         await updateProfile(account, { displayName: name });
-        await sendEmailVerification(account);
+        await sendLink(account);
       },
-      sendConfirmation: () => sendEmailVerification(auth.currentUser),
+      sendConfirmation: () => sendLink(auth.currentUser),
+      enterIfConfirmed,
+      confirmEmail,
+      emailForReset: (code) => verifyPasswordResetCode(auth, code),
+      setNewPassword: (code, password) => confirmPasswordReset(auth, code, password),
       sendReset: (email) => sendPasswordResetEmail(auth, email),
       saveProfile: async ({ name, photoURL }) => {
         await api.patch("/auth/update-profile", { name, photoURL });
