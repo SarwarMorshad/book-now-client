@@ -26,6 +26,8 @@ const MOVED = {
   "dashboard/user/my-bookings": "/my-bookings",
   "dashboard/user/transactions": "/payments",
   "dashboard/user/profile": "/profile",
+  "dashboard/vendor/profile": "/profile",
+  "dashboard/admin/profile": "/profile",
   "dashboard/vendor/add-ticket": "/dashboard/vendor/tickets/new",
   "dashboard/vendor/my-tickets": "/dashboard/vendor/tickets",
   "dashboard/vendor/booking-requests": "/dashboard/vendor/requests",
@@ -36,7 +38,6 @@ const MOVED = {
 };
 
 const dashboardLayout = page(() => import("../layouts/DashboardLayout"));
-const dashboardProfile = { path: "profile", ...page(() => import("../pages/DashboardProfile")) };
 
 const router = createBrowserRouter([
   {
@@ -88,7 +89,6 @@ const router = createBrowserRouter([
               { path: "tickets/new", ...page(() => import("../pages/vendor/NewTicket")) },
               { path: "tickets/:ticketId", ...page(() => import("../pages/vendor/EditTicket")) },
               { path: "sales", ...page(() => import("../pages/vendor/Sales")) },
-              dashboardProfile,
             ],
           },
         ],
@@ -103,7 +103,6 @@ const router = createBrowserRouter([
               { path: "tickets", ...page(() => import("../pages/admin/Tickets")) },
               { path: "people", ...page(() => import("../pages/admin/People")) },
               { path: "bookings", ...page(() => import("../pages/admin/Bookings")) },
-              dashboardProfile,
             ],
           },
         ],

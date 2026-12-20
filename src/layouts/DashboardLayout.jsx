@@ -9,13 +9,11 @@ const LINKS = {
     ["requests", "Requests"],
     ["tickets", "My tickets"],
     ["sales", "Sales"],
-    ["profile", "Profile"],
   ],
   admin: [
     ["tickets", "Tickets"],
     ["people", "People"],
     ["bookings", "Bookings"],
-    ["profile", "Profile"],
   ],
 };
 
