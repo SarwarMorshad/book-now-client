@@ -58,6 +58,7 @@ const router = createBrowserRouter([
           { path: "tickets/:ticketId", ...page(() => import("../pages/public/Trip")) },
           { path: "timetable", ...page(() => import("../pages/public/Timetable")) },
           { path: "track", ...page(() => import("../pages/public/Track")) },
+          { path: "sell", ...page(() => import("../pages/public/Sell")) },
           { path: "help", ...page(() => import("../pages/public/Help")) },
           {
             element: <RequireAuth />,

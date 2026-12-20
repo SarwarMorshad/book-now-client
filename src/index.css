@@ -127,6 +127,73 @@
   mask-image: linear-gradient(transparent, #000 var(--fade));
 }
 
+.on-dark .brand-mark {
+  @apply text-sand;
+}
+
+/* Home page: words beside the picture, with the search box over the bottom edge */
+.hero {
+  @apply relative;
+}
+.hero-title {
+  @apply font-display font-normal;
+  font-size: clamp(54px, 7vw, 104px);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+}
+.hero-art {
+  @apply block w-full max-w-none object-cover;
+  height: 250px;
+  object-position: 50% 100%;
+  mask-image: linear-gradient(transparent, #000 30%);
+}
+.hero-search {
+  @apply relative z-[2];
+  margin-top: -48px;
+}
+@media (max-width: 600px) {
+  /* Closer in, so the launch is still easy to see */
+  .hero-art {
+    width: 160%;
+    height: 220px;
+    margin-left: -46%;
+  }
+}
+@media (min-width: 821px) {
+  .hero {
+    min-height: clamp(370px, 29vw, 500px);
+  }
+  .hero-art {
+    @apply absolute inset-y-0 right-0 m-0 h-full;
+    width: 62%;
+    object-position: 100% 100%;
+    mask-image: linear-gradient(to right, transparent, #000 34%);
+  }
+  .hero-search {
+    margin-top: -62px;
+  }
+}
+
+/* Words on the left, picture on the right. Stacked when there is no room for both. */
+.sell-banner {
+  @apply relative overflow-hidden text-cream;
+  background: #bc6118;
+}
+.sell-art {
+  height: clamp(240px, 38vw, 400px);
+  object-position: 78% 100%;
+}
+@media (min-width: 1100px) {
+  .sell-banner .wrap {
+    min-height: clamp(420px, 30vw, 560px);
+  }
+  .sell-art {
+    @apply absolute inset-y-0 right-0 h-full w-auto;
+    aspect-ratio: 3 / 2;
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+  }
+}
+
 /* Ticket: two notches and a tear line. The stub shows what happens next. */
 .ticket {
   --stub: 340px;

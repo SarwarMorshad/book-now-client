@@ -2,8 +2,10 @@ import { Link } from "react-router-dom";
 import Brand from "./Brand";
 
 const LINKS = [
+  ["/tickets", "All tickets"],
   ["/timetable", "Timetable"],
   ["/track", "Track a booking"],
+  ["/sell", "Sell tickets"],
   ["/help", "Help"],
   ["/about", "About"],
 ];

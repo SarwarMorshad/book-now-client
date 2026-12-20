@@ -1,10 +1,17 @@
 import Band from "../../components/Band";
 import Button from "../../components/Button";
 import { Field, TextArea } from "../../components/Form";
+import Steps from "../../components/Steps";
 import Title from "../../components/Title";
 
 // Set VITE_SUPPORT_EMAIL to show the message form.
 const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL;
+
+const STEPS = [
+  ["Request your seats", "Pick a trip and your seats. You pay nothing yet."],
+  ["The vendor accepts", "The stub of your ticket turns gold. Now you can pay."],
+  ["Pay and travel", "The whole ticket turns green. Open it and show it when you board."],
+];
 
 const QUESTIONS = [
   ["When do I pay?", "After the vendor accepts your request. Until then you are not charged."],
@@ -55,6 +62,10 @@ const Help = () => (
   <>
     <Title>Help</Title>
     <Band title="How can we help?">Answers about booking, paying and travelling.</Band>
+    <section className="wrap flex flex-col gap-8 pt-12">
+      <h2 className="t-h2">How booking works</h2>
+      <Steps steps={STEPS} />
+    </section>
     <div className="page !flex-row flex-wrap items-start !gap-16">
       <section className="min-w-0 flex-[999_1_520px] max-[600px]:basis-full">
         <h2 className="t-h2 mb-6">Common questions</h2>
