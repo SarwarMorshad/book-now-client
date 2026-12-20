@@ -10,16 +10,16 @@ import {
   signOut,
   updateProfile,
 } from "firebase/auth";
-import api from "../services/api";
+import api, { onSessionEnd, startSession } from "../services/api";
 import { auth } from "../utils/firebase";
 import { queryClient } from "../utils/queryClient";
 import { AuthContext } from "./AuthContext";
 
-// Accounts made before this day never got a confirmation email, so they may still log in.
-// Remove this once the server checks confirmed emails itself (ROADMAP, Phase 2).
-const CONFIRM_FROM = Date.parse("2026-12-20T00:00:00Z");
-const mustConfirm = (account) =>
-  !account.emailVerified && Date.parse(account.metadata.creationTime) >= CONFIRM_FROM;
+/** Proof from Firebase of who this is. A token made before the email was confirmed still says it is not. */
+const proofOf = async (account) => {
+  const { token, claims } = await account.getIdTokenResult();
+  return claims.email_verified ? token : account.getIdToken(true);
+};
 
 const savedUser = () => {
   try {
@@ -44,19 +44,23 @@ const AuthProvider = ({ children }) => {
 
   // Logging in and the listener below can ask at the same moment. Sharing one request
   // stops the server from creating the same person twice.
-  const startSession = useCallback((account) => {
-    pending.current ??= api
-      .post("/auth/register-or-login", {
-        name: account.displayName || account.email.split("@")[0],
-        email: account.email,
-        photoURL: account.photoURL || "",
-        firebaseUid: account.uid,
-      })
-      .then(({ data }) => {
-        localStorage.setItem("token", data.token);
-        saveUser(data.user);
-        setUser(data.user);
-        return data.user;
+  const enterServer = useCallback((account) => {
+    pending.current ??= proofOf(account)
+      .then((idToken) =>
+        startSession({
+          idToken,
+          // Only for the old server. Remove once the new one is live (ROADMAP, Phase 2).
+          name: account.displayName || account.email.split("@")[0],
+          email: account.email,
+          photoURL: account.photoURL || "",
+          firebaseUid: account.uid,
+        }),
+      )
+      .then(({ token, user: person }) => {
+        localStorage.setItem("token", token);
+        saveUser(person);
+        setUser(person);
+        return person;
       })
       .finally(() => {
         pending.current = null;
@@ -64,10 +68,15 @@ const AuthProvider = ({ children }) => {
     return pending.current;
   }, []);
 
+  useEffect(() => {
+    onSessionEnd(() => enterServer(auth.currentUser));
+    return () => onSessionEnd(undefined);
+  }, [enterServer]);
+
   useEffect(
     () =>
       onAuthStateChanged(auth, async (account) => {
-        if (!account || mustConfirm(account)) {
+        if (!account?.emailVerified) {
           clearSaved();
           setUser(null);
           setLoading(false);
@@ -81,18 +90,22 @@ const AuthProvider = ({ children }) => {
           clearSaved();
         }
         // Ask again even when saved: the token lasts 7 days and the role may have changed.
-        await startSession(account).catch(() => {});
+        await enterServer(account).catch(() => {});
         setLoading(false);
       }),
-    [startSession]
+    [enterServer],
   );
 
   const value = useMemo(() => {
     // Gives back the person, or null when they still have to confirm their email.
     const enter = async ({ user: account }) => {
-      if (mustConfirm(account)) return null;
+      if (!account.emailVerified) {
+        // Accounts from before we asked for this never got a link. Too many tries is fine: one was sent already.
+        await sendEmailVerification(account).catch(() => {});
+        return null;
+      }
       try {
-        return await startSession(account);
+        return await enterServer(account);
       } catch (error) {
         await signOut(auth);
         throw error;
@@ -120,7 +133,7 @@ const AuthProvider = ({ children }) => {
       },
       logOut: () => signOut(auth),
     };
-  }, [user, loading, startSession]);
+  }, [user, loading, enterServer]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
