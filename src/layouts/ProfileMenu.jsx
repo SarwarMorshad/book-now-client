@@ -5,11 +5,12 @@ import { useAuth } from "../auth/AuthContext";
 import { useLeave } from "../auth/useLeave";
 
 const DASHBOARD = { to: "/dashboard", label: "Dashboard", Icon: TbLayoutDashboard };
-const LINKS = [
-  { to: "/my-bookings", label: "My bookings", Icon: TbTicket },
-  { to: "/payments", label: "Payments", Icon: TbCreditCard },
-  { to: "/profile", label: "Profile", Icon: TbUser },
-];
+const BOOKINGS = { to: "/my-bookings", label: "My bookings", Icon: TbTicket };
+const PAYMENTS = { to: "/payments", label: "Payments", Icon: TbCreditCard };
+const PROFILE = { to: "/profile", label: "Profile", Icon: TbUser };
+const TRAVELLER_LINKS = [BOOKINGS, PAYMENTS, PROFILE];
+// No Payments here: it lists what they bought, and a vendor would expect their sales.
+const STAFF_LINKS = [DASHBOARD, BOOKINGS, PROFILE];
 const ITEM =
   "flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-left font-semibold hover:bg-panel hover:underline";
 
@@ -65,7 +66,7 @@ const ProfileMenu = () => {
     return () => events.forEach(([name, run]) => document.removeEventListener(name, run));
   }, [open]);
 
-  const links = user.role === "user" ? LINKS : [DASHBOARD, ...LINKS];
+  const links = user.role === "user" ? TRAVELLER_LINKS : STAFF_LINKS;
 
   return (
     <div ref={box} className="relative">
