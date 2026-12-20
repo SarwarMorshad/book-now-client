@@ -1,4 +1,5 @@
-import { count, money } from "../utils/format";
+import { count } from "../utils/format";
+import { classesOf, priceOf } from "../utils/seats";
 import { hasLeft } from "../utils/trips";
 import Button from "./Button";
 import Status from "./Status";
@@ -9,9 +10,9 @@ const SaleTicket = ({ trip }) => {
   const left = hasLeft(trip);
   const open = !left && trip.quantity > 0;
   return (
-    <Ticket trip={trip} kind={open ? "sale" : "off"}>
+    <Ticket trip={trip} kind={open ? "sale" : "off"} seats={classesOf(trip)}>
       <div>
-        <p className="t-time">{money(trip.price)}</p>
+        <p className="t-time">{priceOf(trip)}</p>
         {open && <p className="t-small ticket-soft mt-1.5">{count(trip.quantity, "seat")} left</p>}
       </div>
       {open ? (

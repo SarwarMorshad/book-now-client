@@ -8,7 +8,8 @@ import TripCell from "../../components/TripCell";
 import DashboardHeading from "../../layouts/DashboardHeading";
 import { acceptBooking, declineBooking, getRequests } from "../../services/bookings";
 import { money } from "../../utils/format";
-import { hasLeft, routeOf, seatsOf } from "../../utils/trips";
+import { seatsOf } from "../../utils/seats";
+import { hasLeft, routeOf } from "../../utils/trips";
 import AddButton from "./AddButton";
 
 const COLUMNS = [
