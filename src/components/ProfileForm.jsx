@@ -30,7 +30,10 @@ const ProfileForm = () => {
 
   return (
     <div className="flex flex-wrap items-start gap-12">
-      <form onSubmit={submit} className="flex min-w-0 max-w-[560px] flex-[1_1_420px] flex-col gap-5 max-[480px]:basis-full">
+      <form
+        onSubmit={submit}
+        className="flex min-w-0 max-w-[560px] flex-[1_1_420px] flex-col gap-5 max-[480px]:basis-full"
+      >
         {canUpload && (
           <PhotoField
             label="Photo"
@@ -52,7 +55,7 @@ const ProfileForm = () => {
       </form>
       <section className="flex flex-[1_1_320px] flex-col items-start gap-4 rounded-panel bg-panel p-7">
         <h2 className="t-h3">Account</h2>
-        <p>Account type: {ACCOUNT_TYPE[user.role]}</p>
+        <p>Account type: {user.isSuperAdmin ? "super admin" : ACCOUNT_TYPE[user.role]}</p>
         {reset.isSuccess ? (
           <p role="status">We sent a link to {user.email}. Open it to set a new password.</p>
         ) : (
