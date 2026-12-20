@@ -1,5 +1,6 @@
 import axios from "axios";
 
+const LOGIN = "/auth/register-or-login";
 const api = axios.create({ baseURL: import.meta.env.VITE_API_URL });
 
 api.interceptors.request.use((config) => {
@@ -7,6 +8,24 @@ api.interceptors.request.use((config) => {
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
+
+// Set by AuthProvider. Gets a new session when the server no longer accepts ours.
+let renewSession;
+export const onSessionEnd = (renew) => {
+  renewSession = renew;
+};
+
+api.interceptors.response.use(undefined, async (error) => {
+  const { config, response } = error;
+  if (response?.status !== 401 || !renewSession || config.renewed || config.url === LOGIN) throw error;
+  await renewSession().catch(() => {
+    throw error;
+  });
+  return api({ ...config, renewed: true });
+});
+
+/** Swaps the proof of who someone is for a session. */
+export const startSession = async (proof) => (await api.post(LOGIN, proof)).data;
 
 /** The message to show a person when a request fails. */
 export const errorText = (error) =>
