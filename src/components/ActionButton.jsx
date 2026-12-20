@@ -1,0 +1,57 @@
+import { useRef } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+import { errorText } from "../services/api";
+import Button from "./Button";
+
+/**
+ * A button that changes something on the server, then reloads the lists named in `refresh`.
+ * With `confirm` ({ title, body, yes }) it asks first.
+ */
+const ActionButton = ({ run, done, refresh = [], confirm, children, ...props }) => {
+  const dialog = useRef(null);
+  const queryClient = useQueryClient();
+  const action = useMutation({
+    mutationFn: run,
+    onSuccess: async () => {
+      dialog.current?.close();
+      if (done) toast.success(done);
+      await Promise.all(refresh.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
+    },
+    onError: (error) => {
+      dialog.current?.close();
+      toast.error(errorText(error));
+    },
+  });
+  const start = () => action.mutate();
+
+  return (
+    <>
+      <Button
+        disabled={action.isPending}
+        onClick={confirm ? () => dialog.current.showModal() : start}
+        {...props}
+      >
+        {children}
+      </Button>
+      {confirm && (
+        <dialog ref={dialog} className="dialog text-left" aria-label={confirm.title}>
+          <div className="flex flex-col gap-4 whitespace-normal font-normal">
+            <h2 className="t-h3">{confirm.title}</h2>
+            <p>{confirm.body}</p>
+            <div className="mt-2 flex flex-wrap gap-3">
+              <Button variant={confirm.danger === false ? "main" : "bad"} disabled={action.isPending} onClick={start}>
+                {action.isPending ? "One moment…" : confirm.yes}
+              </Button>
+              <Button variant="quiet" onClick={() => dialog.current.close()}>
+                {confirm.no ?? "Go back"}
+              </Button>
+            </div>
+          </div>
+        </dialog>
+      )}
+    </>
+  );
+};
+
+export default ActionButton;
