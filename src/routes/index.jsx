@@ -1,0 +1,117 @@
+import { createBrowserRouter } from "react-router-dom";
+import RequireAuth from "../auth/RequireAuth";
+import Loading from "../components/Loading";
+import RootLayout from "../layouts/RootLayout";
+import SiteLayout from "../layouts/SiteLayout";
+import Home from "../pages/public/Home";
+import NotFound from "../pages/public/NotFound";
+import DashboardHome from "./DashboardHome";
+import Moved from "./Moved";
+import PageError from "./PageError";
+
+/** Loads a page's code only when someone opens it. */
+const page = (load) => ({ lazy: async () => ({ Component: (await load()).default }) });
+
+/** Addresses from the old site, so saved links keep working. */
+const MOVED = {
+  "all-tickets": "/tickets",
+  schedule: "/timetable",
+  "track-booking": "/track",
+  faq: "/help",
+  contact: "/help",
+  support: "/help",
+  insurance: "/help",
+  offers: "/tickets",
+  "payment-cancelled": "/my-bookings",
+  "dashboard/user/my-bookings": "/my-bookings",
+  "dashboard/user/transactions": "/payments",
+  "dashboard/user/profile": "/profile",
+  "dashboard/vendor/add-ticket": "/dashboard/vendor/tickets/new",
+  "dashboard/vendor/my-tickets": "/dashboard/vendor/tickets",
+  "dashboard/vendor/booking-requests": "/dashboard/vendor/requests",
+  "dashboard/vendor/revenue": "/dashboard/vendor/sales",
+  "dashboard/admin/manage-tickets": "/dashboard/admin/tickets",
+  "dashboard/admin/manage-users": "/dashboard/admin/people",
+  "dashboard/admin/all-bookings": "/dashboard/admin/bookings",
+};
+
+const dashboardLayout = page(() => import("../layouts/DashboardLayout"));
+const dashboardProfile = { path: "profile", ...page(() => import("../pages/DashboardProfile")) };
+
+const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    errorElement: <PageError />,
+    HydrateFallback: Loading,
+    children: [
+      { index: true, element: <Home /> },
+      { path: "about", ...page(() => import("../pages/public/About")) },
+      { path: "login", ...page(() => import("../pages/auth/Login")) },
+      { path: "register", ...page(() => import("../pages/auth/Register")) },
+      { path: "check-email", ...page(() => import("../pages/auth/CheckEmail")) },
+      { path: "forgot-password", ...page(() => import("../pages/auth/ForgotPassword")) },
+
+      {
+        element: <SiteLayout />,
+        children: [
+          { path: "tickets", ...page(() => import("../pages/public/Tickets")) },
+          { path: "tickets/:ticketId", ...page(() => import("../pages/public/Trip")) },
+          { path: "timetable", ...page(() => import("../pages/public/Timetable")) },
+          { path: "track", ...page(() => import("../pages/public/Track")) },
+          { path: "sell", ...page(() => import("../pages/public/Sell")) },
+          { path: "help", ...page(() => import("../pages/public/Help")) },
+          {
+            element: <RequireAuth />,
+            children: [
+              { path: "my-bookings", ...page(() => import("../pages/account/MyBookings")) },
+              { path: "my-bookings/:bookingId/pay", ...page(() => import("../pages/account/Pay")) },
+              { path: "my-bookings/:bookingId/not-paid", ...page(() => import("../pages/account/NotPaid")) },
+              { path: "my-bookings/:bookingId/ticket", ...page(() => import("../pages/account/PaidTicket")) },
+              { path: "payments", ...page(() => import("../pages/account/Payments")) },
+              { path: "profile", ...page(() => import("../pages/account/Profile")) },
+            ],
+          },
+        ],
+      },
+
+      { path: "dashboard", element: <RequireAuth />, children: [{ index: true, element: <DashboardHome /> }] },
+      {
+        path: "dashboard/vendor",
+        element: <RequireAuth role="vendor" />,
+        children: [
+          {
+            ...dashboardLayout,
+            children: [
+              { path: "requests", ...page(() => import("../pages/vendor/Requests")) },
+              { path: "tickets", ...page(() => import("../pages/vendor/MyTickets")) },
+              { path: "tickets/new", ...page(() => import("../pages/vendor/NewTicket")) },
+              { path: "tickets/:ticketId", ...page(() => import("../pages/vendor/EditTicket")) },
+              { path: "sales", ...page(() => import("../pages/vendor/Sales")) },
+              dashboardProfile,
+            ],
+          },
+        ],
+      },
+      {
+        path: "dashboard/admin",
+        element: <RequireAuth role="admin" />,
+        children: [
+          {
+            ...dashboardLayout,
+            children: [
+              { path: "tickets", ...page(() => import("../pages/admin/Tickets")) },
+              { path: "people", ...page(() => import("../pages/admin/People")) },
+              { path: "bookings", ...page(() => import("../pages/admin/Bookings")) },
+              dashboardProfile,
+            ],
+          },
+        ],
+      },
+
+      ...Object.entries(MOVED).map(([path, to]) => ({ path, element: <Moved to={to} /> })),
+      { path: "*", element: <NotFound /> },
+    ],
+  },
+]);
+
+export default router;

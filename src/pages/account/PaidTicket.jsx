@@ -1,0 +1,69 @@
+import { Link } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext";
+import Button from "../../components/Button";
+import Notice from "../../components/Notice";
+import QueryView from "../../components/QueryView";
+import Title from "../../components/Title";
+import { useBooking } from "../../hooks/useBooking";
+import { longDay, money, onDate } from "../../utils/format";
+import { MODES } from "../../utils/modes";
+import { bookingNumber, routeOf, seatsOf } from "../../utils/trips";
+
+const Detail = ({ name, children }) => (
+  <div className="min-w-0">
+    <dt className="t-small">{name}</dt>
+    <dd className="break-words text-xl font-semibold">{children}</dd>
+  </div>
+);
+
+/** The ticket to show when boarding. It can be printed or saved as a PDF from the browser. */
+const PaidTicket = () => {
+  const { user } = useAuth();
+  const { query, booking } = useBooking();
+  const trip = booking?.ticket;
+
+  return (
+    <div className="page">
+      <Title>Your ticket</Title>
+      <QueryView query={query} loading="Loading your ticket">
+        {() =>
+          booking?.status !== "paid" ? (
+            <Notice title="No ticket here yet" action={<Button to="/my-bookings">Open my bookings</Button>}>
+              A ticket appears after you pay for the booking.
+            </Notice>
+          ) : (
+            <>
+              <article className="print-exact flex flex-col gap-8 rounded-panel bg-olive p-8 text-cream max-[480px]:p-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-4">
+                  <span className="font-display text-[29px] leading-none">Book Now</span>
+                  <span className="text-xl font-semibold">{bookingNumber(booking)}</span>
+                </div>
+                <h1 className="t-h1 break-words">{routeOf(trip)}</h1>
+                <dl className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-6 border-t-2 border-dashed border-cream pt-8">
+                  <Detail name="Traveller">{user.name}</Detail>
+                  <Detail name="Leaves">
+                    {trip ? `${longDay(trip.departureDate)}, ${trip.departureTime}` : "Ask the vendor"}
+                  </Detail>
+                  <Detail name="Seats">{seatsOf(booking)}</Detail>
+                  <Detail name="Travel by">{MODES[trip?.transportType]?.label ?? "Ask the vendor"}</Detail>
+                  <Detail name="Sold by">{trip?.vendorName ?? "Trip no longer listed"}</Detail>
+                  <Detail name="Paid">
+                    {money(booking.totalPrice)}, {onDate(booking.paidAt ?? booking.updatedAt)}
+                  </Detail>
+                </dl>
+              </article>
+              <div className="no-print flex flex-wrap items-center gap-5">
+                <Button onClick={() => window.print()}>Print or save as PDF</Button>
+                <Link to="/my-bookings" className="link">
+                  Back to my bookings
+                </Link>
+              </div>
+            </>
+          )
+        }
+      </QueryView>
+    </div>
+  );
+};
+
+export default PaidTicket;
