@@ -49,6 +49,7 @@ const router = createBrowserRouter([
       { path: "login", ...page(() => import("../pages/auth/Login")) },
       { path: "register", ...page(() => import("../pages/auth/Register")) },
       { path: "check-email", ...page(() => import("../pages/auth/CheckEmail")) },
+      { path: "auth/action", ...page(() => import("../pages/auth/EmailLink")) },
       { path: "forgot-password", ...page(() => import("../pages/auth/ForgotPassword")) },
 
       {
