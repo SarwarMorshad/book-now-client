@@ -1,10 +1,13 @@
 import api from "./api";
 
-export const getMyBookings = async () => (await api.get("/bookings/my-bookings")).data.bookings;
-export const createBooking = (booking) => api.post("/bookings", booking);
+// The server says how many seconds are left to pay. Turned into a time on this computer, so a clock that is
+// set wrong does not matter.
+const withPayBy = (booking) =>
+  booking.secondsLeft ? { ...booking, payBy: Date.now() + booking.secondsLeft * 1000 } : booking;
+
+export const getMyBookings = async () => (await api.get("/bookings/my-bookings")).data.bookings.map(withPayBy);
+export const createBooking = async (booking) => withPayBy((await api.post("/bookings", booking)).data.booking);
 export const cancelBooking = (id) => api.patch(`/bookings/${id}/cancel`);
 
 // Vendor
-export const getRequests = async () => (await api.get("/bookings/vendor/requests")).data.bookings;
-export const acceptBooking = (id) => api.patch(`/bookings/${id}/accept`);
-export const declineBooking = (id) => api.patch(`/bookings/${id}/reject`);
+export const getVendorBookings = async () => (await api.get("/bookings/vendor")).data.bookings;

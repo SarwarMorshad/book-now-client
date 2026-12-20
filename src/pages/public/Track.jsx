@@ -11,31 +11,30 @@ import Notice from "../../components/Notice";
 import QueryView from "../../components/QueryView";
 import Title from "../../components/Title";
 import { getMyBookings } from "../../services/bookings";
-import { longDay, onDate } from "../../utils/format";
-import { bookingNumber, hasLeft } from "../../utils/trips";
+import { onDate } from "../../utils/format";
+import { bookingNumber } from "../../utils/trips";
 
 /** What has happened to a booking, and what comes next: [icon, title, note, still to come]. */
-const stepsFor = ({ status, createdAt, updatedAt, paidAt, ticket: trip }) => {
-  const vendor = trip?.vendorName ?? "the vendor";
-  const sent = [TbCircleCheck, "Request sent", onDate(createdAt)];
-  const accepted = [TbCircleCheck, `Accepted by ${vendor}`, ""];
-  const ready = [TbCircle, "Ticket ready", "You can open it after you pay.", true];
-
-  if (status === "rejected") return [sent, [TbCircleX, `Declined by ${vendor}`, "You were not charged."]];
+const stepsFor = ({ status, createdAt, updatedAt, paidAt }) => {
+  const chosen = [TbCircleCheck, "Seats chosen", onDate(createdAt)];
+  const ENDED = {
+    expired: [TbCircleX, "Time to pay ran out", "You were not charged."],
+    cancelled: [TbCircleX, "Seats let go", "You were not charged."],
+    refunded: [TbCircleX, "Paid too late", "Someone else had the seats by then, so we gave your money back."],
+  };
   if (status === "paid") {
     return [
-      sent,
-      accepted,
+      chosen,
       [TbCircleCheck, "Paid", onDate(paidAt ?? updatedAt)],
       [TbCircleCheck, "Ticket ready", "Open it and show it when you board."],
     ];
   }
-  if (hasLeft(trip)) return [sent, [TbCircleX, "The trip has left", "You were not charged."]];
-  if (status === "accepted") {
-    const by = `Pay before it leaves on ${longDay(trip.departureDate)}, ${trip.departureTime}.`;
-    return [sent, accepted, [TbClock, "Waiting for your payment", by], ready];
-  }
-  return [sent, [TbClock, `Waiting for ${vendor}`, "You can still cancel the request."], ready];
+  if (ENDED[status]) return [chosen, ENDED[status]];
+  return [
+    chosen,
+    [TbClock, "Waiting for your payment", "Pay within 15 minutes of choosing your seats."],
+    [TbCircle, "Ticket ready", "You can open it after you pay.", true],
+  ];
 };
 
 const Step = ({ step }) => {
@@ -99,7 +98,14 @@ const Track = () => {
     if (!user) {
       const from = { pathname: "/track", search: number && `?${params}` };
       return (
-        <Notice title="Log in first" action={<Button to="/login" state={{ from }}>Log in</Button>}>
+        <Notice
+          title="Log in first"
+          action={
+            <Button to="/login" state={{ from }}>
+              Log in
+            </Button>
+          }
+        >
           Only the person who made a booking can see it.
         </Notice>
       );

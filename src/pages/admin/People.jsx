@@ -31,7 +31,7 @@ const ROLES = {
     name: "a vendor",
     short: "vendor",
     can: "Sell tickets",
-    result: "They can add tickets and answer booking requests.",
+    result: "They can add tickets and see who has booked them.",
   },
   admin: {
     name: "an admin",
