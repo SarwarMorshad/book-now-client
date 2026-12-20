@@ -4,9 +4,10 @@ import { useForm } from "react-hook-form";
 import art from "../../assets/art/register.jpg";
 import { homeFor, useAuth } from "../../auth/AuthContext";
 import GoogleButton from "../../auth/GoogleButton";
+import NewPassword from "../../auth/NewPassword";
 import { authErrorText } from "../../auth/authErrors";
 import Button from "../../components/Button";
-import { Field, FormError, PasswordField } from "../../components/Form";
+import { Field, FormError } from "../../components/Form";
 import Title from "../../components/Title";
 import AuthLayout from "../../layouts/AuthLayout";
 import { EMAIL_RULE } from "../../utils/email";
@@ -16,6 +17,7 @@ const Register = () => {
   const navigate = useNavigate();
   const [failure, setFailure] = useState("");
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
@@ -24,9 +26,9 @@ const Register = () => {
   if (user) return <Navigate to={homeFor(user)} replace />;
 
   const onFail = (error) => setFailure(authErrorText(error));
-  const submit = (person) => {
+  const submit = ({ name, email, password }) => {
     setFailure("");
-    return signUp({ ...person, name: person.name.trim() }).then(() => navigate("/check-email"), onFail);
+    return signUp({ name: name.trim(), email, password }).then(() => navigate("/check-email"), onFail);
   };
 
   return (
@@ -38,7 +40,10 @@ const Register = () => {
           label="Full name"
           autoComplete="name"
           error={errors.name?.message}
-          {...register("name", { validate: (name) => name.trim().length > 1 || "Enter your full name." })}
+          {...register("name", {
+            deps: ["password"],
+            validate: (name) => name.trim().length > 1 || "Enter your full name.",
+          })}
         />
         <Field
           label="Email"
@@ -46,18 +51,9 @@ const Register = () => {
           autoComplete="email"
           hint="We send a link here to check it is yours."
           error={errors.email?.message}
-          {...register("email", EMAIL_RULE)}
+          {...register("email", { ...EMAIL_RULE, deps: ["password"] })}
         />
-        <PasswordField
-          label="Password"
-          autoComplete="new-password"
-          hint="At least 8 characters."
-          error={errors.password?.message}
-          {...register("password", {
-            required: "Choose a password.",
-            minLength: { value: 8, message: "Use at least 8 characters." },
-          })}
-        />
+        <NewPassword control={control} register={register} errors={errors} />
         <FormError>{failure}</FormError>
         <Button type="submit" className="w-full" disabled={isSubmitting}>
           {isSubmitting ? "Creating your account…" : "Create account"}

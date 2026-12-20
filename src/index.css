@@ -105,6 +105,13 @@
 .btn-light {
   @apply border-cream bg-cream text-forest;
 }
+/* White and dark grey are what Google asks for around its mark. */
+.btn-google {
+  @apply gap-3;
+  border-color: #747775;
+  background: #fff;
+  color: #1f1f1f;
+}
 .btn-bad {
   @apply border-bad bg-transparent text-bad;
 }

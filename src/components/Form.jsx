@@ -22,14 +22,16 @@ const Wrapper = ({ id, label, hint, error, className = "", children }) => (
   </div>
 );
 
-const useControl = ({ label, hint, error, className, ...props }) => {
+/** `describedBy` is the id of more help text elsewhere on the page. */
+const useControl = ({ label, hint, error, className, describedBy, ...props }) => {
   const id = useId();
+  const note = hint || error ? `${id}-note` : "";
   return {
     wrapper: { id, label, hint, error, className },
     control: {
       id,
       className: "control",
-      "aria-describedby": hint || error ? `${id}-note` : undefined,
+      "aria-describedby": [note, describedBy].filter(Boolean).join(" ") || undefined,
       "aria-invalid": error ? true : undefined,
       ...props,
     },
@@ -55,7 +57,7 @@ export const PasswordField = (props) => {
         <button
           type="button"
           className="absolute inset-y-1 right-1 min-w-16 rounded-control px-3 text-base font-semibold text-olive hover:text-forest"
-          aria-label={shown ? "Hide password" : "Show password"}
+          aria-label={`${shown ? "Hide" : "Show"} ${props.label.toLowerCase()}`}
           onClick={() => setShown(!shown)}
         >
           {shown ? "Hide" : "Show"}
