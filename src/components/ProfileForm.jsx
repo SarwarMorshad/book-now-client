@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { useAuth } from "../auth/AuthContext";
+import { useLeave } from "../auth/useLeave";
 import { authErrorText } from "../auth/authErrors";
 import { canUpload } from "../services/upload";
 import Button from "./Button";
@@ -12,8 +12,8 @@ import PhotoField from "./PhotoField";
 const ACCOUNT_TYPE = { user: "traveller", vendor: "vendor", admin: "admin" };
 
 const ProfileForm = () => {
-  const { user, saveProfile, sendReset, logOut } = useAuth();
-  const navigate = useNavigate();
+  const { user, saveProfile, sendReset } = useAuth();
+  const leave = useLeave();
   const [photoURL, setPhotoURL] = useState(user.photoURL ?? "");
   const [uploading, setUploading] = useState(false);
   const save = useMutation({ mutationFn: saveProfile, onSuccess: () => toast.success("Changes saved") });
@@ -22,10 +22,6 @@ const ProfileForm = () => {
   const submit = (event) => {
     event.preventDefault();
     save.mutate({ name: new FormData(event.currentTarget).get("name").trim(), photoURL });
-  };
-  const leave = async () => {
-    await logOut();
-    navigate("/");
   };
 
   return (

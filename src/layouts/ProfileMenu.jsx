@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { TbCreditCard, TbLayoutDashboard, TbLogout, TbTicket, TbUser } from "react-icons/tb";
 import { useAuth } from "../auth/AuthContext";
+import { useLeave } from "../auth/useLeave";
 
 const DASHBOARD = { to: "/dashboard", label: "Dashboard", Icon: TbLayoutDashboard };
 const LINKS = [
@@ -38,8 +39,8 @@ const Avatar = ({ user }) => {
 };
 
 const ProfileMenu = () => {
-  const { user, logOut } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
+  const leave = useLeave();
   const [open, setOpen] = useState(false);
   const box = useRef(null);
   const button = useRef(null);
@@ -64,11 +65,6 @@ const ProfileMenu = () => {
     return () => events.forEach(([name, run]) => document.removeEventListener(name, run));
   }, [open]);
 
-  const leave = async () => {
-    setOpen(false);
-    await logOut();
-    navigate("/");
-  };
   const links = user.role === "user" ? LINKS : [DASHBOARD, ...LINKS];
 
   return (
