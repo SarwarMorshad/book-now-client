@@ -210,7 +210,7 @@ VITE_FIREBASE_APP_ID=your_app_id
 VITE_STRIPE_PUBLISHABLE_KEY=your_stripe_publishable_key
 
 # Backend API
-VITE_API_BASE_URL=your_backend_api_url
+VITE_API_URL=http://localhost:5000/api
 
 # Image Upload (Optional)
 VITE_IMGBB_API_KEY=your_imgbb_api_key
