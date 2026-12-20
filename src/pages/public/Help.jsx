@@ -15,8 +15,14 @@ const STEPS = [
 
 const QUESTIONS = [
   ["When do I pay?", "After the vendor accepts your request. Until then you are not charged."],
-  ["Can I cancel?", "Yes, until the vendor accepts your request. Open My bookings and choose Cancel request."],
-  ["Where is my ticket?", "In My bookings. A paid ticket is green and has an Open ticket button."],
+  [
+    "Can I cancel?",
+    "Yes, until the vendor accepts your request. Open My bookings from the profile icon at the top and choose Cancel request.",
+  ],
+  [
+    "Where is my ticket?",
+    "In My bookings, under the profile icon at the top. A paid ticket is green and has an Open ticket button.",
+  ],
   [
     "Why was my request declined?",
     "The vendor could not give you those seats. You were not charged, so you can choose another trip.",
