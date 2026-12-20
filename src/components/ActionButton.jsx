@@ -6,9 +6,9 @@ import Button from "./Button";
 
 /**
  * A button that changes something on the server, then reloads the lists named in `refresh`.
- * With `confirm` ({ title, body, yes }) it asks first.
+ * With `confirm` ({ title, body, yes }) it asks first. `after` runs once it worked.
  */
-const ActionButton = ({ run, done, refresh = [], confirm, children, ...props }) => {
+const ActionButton = ({ run, done, refresh = [], confirm, after, children, ...props }) => {
   const dialog = useRef(null);
   const queryClient = useQueryClient();
   const action = useMutation({
@@ -17,6 +17,7 @@ const ActionButton = ({ run, done, refresh = [], confirm, children, ...props }) 
       dialog.current?.close();
       if (done) toast.success(done);
       await Promise.all(refresh.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
+      after?.();
     },
     onError: (error) => {
       dialog.current?.close();
@@ -27,11 +28,7 @@ const ActionButton = ({ run, done, refresh = [], confirm, children, ...props }) 
 
   return (
     <>
-      <Button
-        disabled={action.isPending}
-        onClick={confirm ? () => dialog.current.showModal() : start}
-        {...props}
-      >
+      <Button disabled={action.isPending} onClick={confirm ? () => dialog.current.showModal() : start} {...props}>
         {children}
       </Button>
       {confirm && (

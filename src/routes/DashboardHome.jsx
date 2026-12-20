@@ -1,7 +1,7 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 
-const FIRST_PAGE = { vendor: "/dashboard/vendor/requests", admin: "/dashboard/admin/tickets" };
+const FIRST_PAGE = { vendor: "/dashboard/vendor/bookings", admin: "/dashboard/admin/tickets" };
 
 const DashboardHome = () => {
   const { user } = useAuth();

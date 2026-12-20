@@ -3,9 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { CardCvcElement, CardExpiryElement, CardNumberElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import toast from "react-hot-toast";
+import ActionButton from "../../components/ActionButton";
 import Button from "../../components/Button";
 import { Field, FormError } from "../../components/Form";
 import { errorText } from "../../services/api";
+import { cancelBooking } from "../../services/bookings";
 import { createPaymentIntent, recordPayment } from "../../services/payments";
 import { money } from "../../utils/format";
 
@@ -39,7 +41,8 @@ const unrecorded = {
   clear: (bookingId) => localStorage.removeItem(unrecorded.key(bookingId)),
 };
 
-const CardForm = ({ booking }) => {
+/** `timeUp` is true once the seats are no longer held. `again` is where to choose seats again. */
+const CardForm = ({ booking, timeUp, again }) => {
   const stripe = useStripe();
   const elements = useElements();
   const navigate = useNavigate();
@@ -106,6 +109,15 @@ const CardForm = ({ booking }) => {
     );
   }
 
+  if (timeUp) {
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <p>You were not charged. Choose your seats again to book this trip.</p>
+        <Button to={again}>Choose seats again</Button>
+      </div>
+    );
+  }
+
   return (
     <form onSubmit={submit} className="flex flex-col gap-6">
       <Field label="Name on card" name="name" autoComplete="cc-name" required />
@@ -130,9 +142,21 @@ const CardForm = ({ booking }) => {
         <Button type="submit" disabled={!stripe || busy}>
           {busy ? "Paying…" : `Pay ${money(booking.totalPrice)}`}
         </Button>
-        <Button to={`/my-bookings/${booking._id}/not-paid`} variant="quiet">
-          Not now
-        </Button>
+        <ActionButton
+          variant="quiet"
+          run={() => cancelBooking(booking._id)}
+          done="Seats let go"
+          refresh={["my-bookings", "tickets", "ticket", "seats"]}
+          after={() => navigate(again, { replace: true })}
+          confirm={{
+            title: "Let these seats go?",
+            body: "They go back on sale at once, and you can't undo this.",
+            yes: "Let them go",
+            no: "Keep them",
+          }}
+        >
+          Let these seats go
+        </ActionButton>
       </div>
       <p className="t-small text-mute">Card details go straight to Stripe. Book Now does not keep them.</p>
     </form>

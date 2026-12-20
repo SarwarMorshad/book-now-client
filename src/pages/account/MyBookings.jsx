@@ -8,14 +8,14 @@ import { getMyBookings } from "../../services/bookings";
 import { byDeparture, hasLeft } from "../../utils/trips";
 
 /** The first group whose test passes gets the booking. */
+// Seats that were let go or not paid for in time are left out: nothing was bought.
 const GROUPS = [
-  ["Declined", (booking) => booking.status === "rejected"],
-  ["Past trips", (booking) => hasLeft(booking.ticket)],
-  ["Your turn", (booking) => booking.status === "accepted"],
-  ["Waiting for the vendor", (booking) => booking.status === "pending"],
+  ["Waiting for payment", (booking) => booking.status === "held"],
+  ["Past trips", (booking) => booking.status === "paid" && hasLeft(booking.ticket)],
   ["Ready to travel", (booking) => booking.status === "paid"],
+  ["Refunded", (booking) => booking.status === "refunded"],
 ];
-const ORDER = ["Your turn", "Waiting for the vendor", "Ready to travel", "Declined", "Past trips"];
+const ORDER = ["Waiting for payment", "Ready to travel", "Refunded", "Past trips"];
 
 const groupName = (booking) => GROUPS.find(([, test]) => test(booking))?.[0];
 
@@ -43,11 +43,11 @@ const MyBookings = () => {
     <AccountLayout title="My bookings">
       <QueryView query={bookings} loading="Loading your bookings">
         {(list) =>
-          list.length ? (
+          list.some(groupName) ? (
             <BookingGroups bookings={list} />
           ) : (
             <Notice title="No bookings yet" action={<Button to="/tickets">Find tickets</Button>}>
-              When you request seats, the trip appears here.
+              When you book seats, the trip appears here.
             </Notice>
           )
         }
