@@ -30,7 +30,7 @@ import ManageUsers from "../pages/Dashboard/Admin/ManageUsers";
 import AllBookings from "../pages/Dashboard/Admin/AllBookings";
 
 // Shared Dashboard Pages
-import Profile from "../pages/Dashboard/Shared/Profile";
+import Profile from "../pages/Dashboard/shared/Profile";
 
 // Route Guards
 import PrivateRoute from "./PrivateRoute";
