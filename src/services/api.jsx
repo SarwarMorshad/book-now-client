@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://book-now-server-two.vercel.app/api", // ← Make sure this is correct
+  baseURL: import.meta.env.VITE_API_URL,
 });
 
 // Add token to requests
