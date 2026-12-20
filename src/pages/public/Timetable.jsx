@@ -8,8 +8,9 @@ import Notice from "../../components/Notice";
 import QueryView from "../../components/QueryView";
 import Title from "../../components/Title";
 import { getTickets } from "../../services/tickets";
-import { longDay, money } from "../../utils/format";
+import { longDay } from "../../utils/format";
 import { MODES } from "../../utils/modes";
+import { priceOf } from "../../utils/seats";
 import { byDeparture, dayOf, hasLeft } from "../../utils/trips";
 
 const COLUMNS = [
@@ -38,7 +39,7 @@ const rowFor = (trip) => ({
     <span className="t-time !text-2xl">{trip.departureTime}</span>,
     <Mode type={trip.transportType} />,
     trip.vendorName,
-    money(trip.price),
+    priceOf(trip),
     <Button
       to={`/tickets/${trip._id}`}
       variant="quiet"

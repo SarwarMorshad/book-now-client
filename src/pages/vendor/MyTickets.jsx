@@ -1,5 +1,6 @@
 import ActionButton from "../../components/ActionButton";
 import Button from "../../components/Button";
+import ClassPrices from "../../components/ClassPrices";
 import DataTable, { Actions } from "../../components/DataTable";
 import Notice from "../../components/Notice";
 import QueryView from "../../components/QueryView";
@@ -8,26 +9,20 @@ import TripCell from "../../components/TripCell";
 import { seatsIn, useVendorSales } from "../../hooks/useVendorSales";
 import DashboardHeading from "../../layouts/DashboardHeading";
 import { deleteTicket } from "../../services/tickets";
-import { money } from "../../utils/format";
 import { routeOf } from "../../utils/trips";
 import AddButton from "./AddButton";
 
 const COLUMNS = [
-  { label: "Trip", width: 30 },
-  { label: "Status", width: 20 },
-  { label: "Sold", width: 13, num: true },
-  { label: "Price", width: 12, num: true },
-  { label: "", width: 25, num: true },
+  { label: "Trip", width: 26 },
+  { label: "Status", width: 14 },
+  { label: "Sold", width: 11, num: true },
+  { label: "Price", width: 26 },
+  { label: "", width: 23, num: true },
 ];
 
 const TicketActions = ({ ticket }) => (
   <Actions>
-    <Button
-      to={`/dashboard/vendor/tickets/${ticket._id}`}
-      variant="quiet"
-      small
-      aria-label={`Edit ${routeOf(ticket)}`}
-    >
+    <Button to={`/dashboard/vendor/tickets/${ticket._id}`} variant="quiet" small aria-label={`Edit ${routeOf(ticket)}`}>
       Edit
     </Button>
     <ActionButton
@@ -55,8 +50,8 @@ const rowFor = (ticket, paid) => {
     cells: [
       <TripCell trip={ticket} showMode />,
       <TicketStatus status={ticket.verificationStatus} />,
-      `${sold} of ${sold + ticket.quantity}`,
-      money(ticket.price),
+      `${sold} of ${ticket.seats}`,
+      <ClassPrices classes={ticket.classes} />,
       // The server does not let a vendor change or delete a rejected ticket.
       ticket.verificationStatus !== "rejected" && <TicketActions ticket={ticket} />,
     ],
