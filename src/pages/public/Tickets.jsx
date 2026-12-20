@@ -58,6 +58,7 @@ const Tickets = () => {
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";
   const by = params.get("by") ?? "";
+  const inClass = params.get("class") ?? "";
   const sort = Object.hasOwn(SORTS, params.get("sort")) ? params.get("sort") : "soonest";
   const title = headingFor(from, to);
 
@@ -65,21 +66,37 @@ const Tickets = () => {
   const change = (name, value) => {
     const next = new URLSearchParams(params);
     next.delete("page");
+    // Each way to travel has its own classes.
+    if (name === "by") next.delete("class");
     if (value) next.set(name, value);
     else next.delete(name);
     setParams(next, { preventScrollReset: name !== "page" });
   };
+
+  const classNames = [
+    ...new Set(
+      (tickets.data ?? [])
+        .filter((trip) => trip.transportType === by)
+        .flatMap((trip) => trip.classes.map(({ name }) => name)),
+    ),
+  ].sort();
 
   const results = (trips) => {
     const found = trips.filter(
       (trip) =>
         cityMatches(trip.fromLocation, from) &&
         cityMatches(trip.toLocation, to) &&
-        (!by || trip.transportType === by)
+        (!by || trip.transportType === by) &&
+        (!inClass || trip.classes.some(({ name, free }) => name === inClass && free)),
     );
     const coming = found.filter((trip) => !hasLeft(trip)).sort(SORTS[sort][1]);
     if (!coming.length) {
-      return <NothingComing searching={Boolean(from || to || by)} gone={found.sort((a, b) => byDeparture(b, a))} />;
+      return (
+        <NothingComing
+          searching={Boolean(from || to || by || inClass)}
+          gone={found.sort((a, b) => byDeparture(b, a))}
+        />
+      );
     }
     const total = Math.ceil(coming.length / PER_PAGE);
     const page = Math.min(Math.max(1, Number.parseInt(params.get("page"), 10) || 1), total);
@@ -113,6 +130,15 @@ const Tickets = () => {
             </Button>
           ))}
         </div>
+        {by && classNames.length > 1 && (
+          <Select
+            label="Class"
+            value={inClass}
+            options={[["", "Any class"], ...classNames.map((name) => [name, name])]}
+            className="flex-[0_1_220px]"
+            onChange={(event) => change("class", event.target.value)}
+          />
+        )}
         <Select
           label="Sort by"
           value={sort}

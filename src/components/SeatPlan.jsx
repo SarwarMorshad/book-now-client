@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { PLANS } from "../utils/seats";
 
 const FREE = "border-edge bg-cream hover:bg-panel";
 const YOURS = "border-forest bg-sand";
@@ -20,56 +19,70 @@ const Key = ({ look, children }) => (
   </span>
 );
 
-const Seat = ({ label, isTaken, isYours, column, onClick }) => (
+const Place = ({ name, item, isTaken, isYours, onClick }) => (
   <button
     type="button"
     disabled={isTaken}
     aria-pressed={isYours}
-    aria-label={`Seat ${label}${isTaken ? ", taken" : ""}`}
+    aria-label={`${item === "cabin" ? "Cabin" : "Seat"} ${name}${isTaken ? ", taken" : ""}`}
     onClick={onClick}
-    style={{ gridColumn: column }}
-    className={`aspect-square w-full rounded-[4px_4px_10px_10px] border-2 text-base font-semibold max-[420px]:text-sm ${
-      isTaken ? TAKEN : isYours ? YOURS : FREE
-    }`}
+    className={`h-11 w-full border-2 text-base font-semibold max-[420px]:h-10 max-[420px]:text-sm ${
+      item === "cabin" ? "rounded-md" : "rounded-[4px_4px_10px_10px]"
+    } ${isTaken ? TAKEN : isYours ? YOURS : FREE}`}
   >
-    {label}
+    {name}
   </button>
 );
 
-const SectionPicker = ({ names, current, onPick }) => (
+const SectionPicker = ({ sections, current, freeIn, onPick }) => (
   <div role="group" aria-label="Part of the seat plan" className="flex flex-wrap gap-2">
-    {names.map((name, index) => (
-      <button
-        key={name}
-        type="button"
-        aria-pressed={index === current}
-        onClick={() => onPick(index)}
-        className={`min-h-11 rounded-lg border-2 px-3.5 text-base font-semibold ${
-          index === current ? "border-forest bg-forest text-cream" : "border-edge bg-cream hover:bg-panel"
-        }`}
-      >
-        {name}
-      </button>
-    ))}
+    {sections.map((section, index) => {
+      const free = freeIn(section);
+      return (
+        <button
+          key={section.name}
+          type="button"
+          aria-pressed={index === current}
+          onClick={() => onPick(index)}
+          className={`min-h-11 rounded-lg border-2 px-3 py-1.5 text-left text-base font-semibold leading-tight ${
+            index === current ? "border-forest bg-forest text-cream" : "border-edge bg-cream hover:bg-panel"
+          }`}
+        >
+          {section.name}
+          <span className="block text-sm font-normal">{free ? `${free} free` : "Full"}</span>
+        </button>
+      );
+    })}
   </div>
 );
 
-/** The seats of one trip. `seatCount` is how many it has; `taken` and `chosen` are lists of seat numbers. */
-const SeatPlan = ({ mode, seatCount, taken, chosen, max, onChange }) => {
-  const { row, section, sectionName, label } = PLANS[mode];
-  const isFree = (seat) => !taken.includes(seat);
-  const allSeats = Array.from({ length: seatCount }, (_, i) => i + 1);
-  // Opens on the first part that still has a free seat.
-  const [current, setCurrent] = useState(() => Math.floor(Math.max(allSeats.findIndex(isFree), 0) / section));
+/** How wide each column is. An aisle is narrow, unless the bench at the back fills it. */
+const columnsFor = (rows, item) =>
+  rows[0]
+    .map((_, column) => {
+      if (rows[0][column]) return `minmax(0, ${item === "cabin" ? 60 : 44}px)`;
+      return rows.some((row) => row[column]) ? "minmax(0, 44px)" : rows[0].length > 6 ? "14px" : "24px";
+    })
+    .join(" ");
 
-  const seats = allSeats.slice(current * section, (current + 1) * section);
-  const places = [...row];
-  const columns = places.flatMap((place, i) => (place === "x" ? [i + 1] : []));
-  const template = places.map((place) => (place === "x" ? "minmax(0, 44px)" : row === "x_xxx_x" ? "14px" : "24px"));
+/** The seats or cabins of one class, as the server drew them. `taken` and `chosen` are lists of names. */
+const SeatPlan = ({ mode, plan, taken, chosen, max, onChange }) => {
+  const { sections, item } = plan;
+  const isFree = (name) => !taken.includes(name);
+  const freeIn = ({ rows }) => rows.flat().filter((name) => name && isFree(name)).length;
+  // Opens on the part with the chosen seats, or the first one that still has room.
+  const [current, setCurrent] = useState(() => {
+    const picked = sections.findIndex(({ rows }) => rows.flat().some((name) => chosen.includes(name)));
+    return Math.max(0, picked >= 0 ? picked : sections.findIndex(freeIn));
+  });
+  const section = sections[current];
 
-  const toggle = (seat) => {
-    if (chosen.includes(seat)) onChange(chosen.filter((s) => s !== seat));
-    else if (chosen.length < max) onChange([...chosen, seat].sort((a, b) => a - b));
+  const toggle = (name) => {
+    if (chosen.includes(name)) onChange(chosen.filter((other) => other !== name));
+    else if (chosen.length < max) {
+      const order = sections.flatMap(({ rows }) => rows.flat());
+      onChange([...chosen, name].sort((a, b) => order.indexOf(a) - order.indexOf(b)));
+    }
   };
 
   return (
@@ -79,31 +92,38 @@ const SeatPlan = ({ mode, seatCount, taken, chosen, max, onChange }) => {
         <Key look={YOURS}>Yours</Key>
         <Key look="border-sunk bg-sunk">Taken</Key>
       </div>
-      {seatCount > section && (
-        <SectionPicker
-          names={Array.from({ length: Math.ceil(seatCount / section) }, (_, i) => sectionName(i))}
-          current={current}
-          onPick={setCurrent}
-        />
+      {sections.length > 1 && (
+        <SectionPicker sections={sections} current={current} freeIn={freeIn} onPick={setCurrent} />
       )}
-      <div className={`self-center border-2 border-forest p-[18px] max-[420px]:px-2.5 ${HULLS[mode]}`}>
+      <div className={`max-w-full self-center border-2 border-forest p-[18px] max-[420px]:px-2.5 ${HULLS[mode]}`}>
         <div className="t-small mb-3 flex justify-between gap-4 border-b-2 border-dashed border-edge pb-3 text-mute">
-          <span>{sectionName?.(current) ?? "Door"}</span>
-          <span>{sectionName ? `${seats.filter(isFree).length} free` : "Driver"}</span>
+          <span>{section.name ?? "Door"}</span>
+          <span>{section.name ? `${freeIn(section)} free` : "Driver"}</span>
         </div>
-        <div className="grid gap-2 max-[420px]:gap-1" style={{ gridTemplateColumns: template.join(" ") }}>
-          {seats.map((seat, i) => (
-            <Seat
-              key={seat}
-              label={label(seat)}
-              isTaken={!isFree(seat)}
-              isYours={chosen.includes(seat)}
-              column={columns[i % columns.length]}
-              onClick={() => toggle(seat)}
-            />
-          ))}
+        <div className="grid gap-2 max-[420px]:gap-1" style={{ gridTemplateColumns: columnsFor(section.rows, item) }}>
+          {section.rows.flatMap((row, r) =>
+            row.map((name, i) =>
+              name ? (
+                <Place
+                  key={name}
+                  name={name}
+                  item={item}
+                  isTaken={!isFree(name)}
+                  isYours={chosen.includes(name)}
+                  onClick={() => toggle(name)}
+                />
+              ) : (
+                <span key={`${r}-${i}`} aria-hidden />
+              ),
+            ),
+          )}
         </div>
       </div>
+      {plan.sleeps && (
+        <p className="t-small text-mute">
+          Each cabin sleeps {plan.sleeps === 1 ? "1 person" : `${plan.sleeps} people`}.
+        </p>
+      )}
     </>
   );
 };
