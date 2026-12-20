@@ -4,6 +4,8 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  # Public address. Set here so it overrides any value in the Netlify dashboard.
+  VITE_API_URL = "https://book-now-server-two.vercel.app/api"
 
 # Single-page app: let React Router handle every path.
 [[redirects]]
