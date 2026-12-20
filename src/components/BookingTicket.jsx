@@ -1,6 +1,7 @@
 import { cancelBooking } from "../services/bookings";
 import { money } from "../utils/format";
-import { bookingNumber, hasLeft, routeOf, seatsOf } from "../utils/trips";
+import { seatsOf } from "../utils/seats";
+import { bookingNumber, hasLeft, routeOf } from "../utils/trips";
 import ActionButton from "./ActionButton";
 import Button from "./Button";
 import Status from "./Status";
@@ -52,7 +53,7 @@ const Stub = ({ booking }) => {
         variant="quiet"
         run={() => cancelBooking(_id)}
         done="Request cancelled"
-        refresh={["my-bookings"]}
+        refresh={["my-bookings", "tickets", "ticket", "seats"]}
         confirm={{
           title: "Cancel this request?",
           body: `${routeOf(trip)}, ${seatsOf(booking)}. The seats go back on sale and you can't undo this.`,
