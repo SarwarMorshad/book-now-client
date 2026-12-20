@@ -8,47 +8,45 @@ import Button from "../../components/Button";
 import { FormError } from "../../components/Form";
 import Loading from "../../components/Loading";
 import QueryView from "../../components/QueryView";
-import { BusSeats, SeatCount } from "../../components/SeatPicker";
+import SeatPlan from "../../components/SeatPlan";
 import Title from "../../components/Title";
 import { errorText } from "../../services/api";
-import { createBooking, getTakenSeats } from "../../services/bookings";
+import { createBooking, getSeats } from "../../services/bookings";
 import { getTicket } from "../../services/tickets";
 import { count, longDay, money } from "../../utils/format";
-import { hasLeft, routeOf, seatsOf } from "../../utils/trips";
+import { seatsOf } from "../../utils/seats";
+import { hasLeft, routeOf } from "../../utils/trips";
 
 const MOST_SEATS = 10;
 const searchFor = (from, to) => `/tickets?${new URLSearchParams({ from, ...(to && { to }) })}`;
 
-/** Sends the request. `seats` is only given for buses, which have numbered seats. */
-const SendRequest = ({ trip, quantity, seats, onFail }) => {
+const SendRequest = ({ trip, seats, onFail }) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const quantity = seats.length;
   const request = useMutation({
     mutationFn: createBooking,
     onSuccess: () => {
       toast.success("Request sent. The vendor will answer soon.");
-      queryClient.invalidateQueries({ queryKey: ["my-bookings"] });
+      for (const key of ["my-bookings", "tickets", "ticket"]) queryClient.invalidateQueries({ queryKey: [key] });
       navigate("/my-bookings");
     },
     onError: onFail,
   });
-
-  const summary = () => {
-    if (!seats) return "The vendor gives you the seat numbers";
-    return quantity ? seatsOf({ selectedSeats: seats }) : "No seats chosen";
-  };
 
   return (
     <>
       {request.isError && <FormError>{errorText(request.error)}</FormError>}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div aria-live="polite">
-          <p className="font-semibold">{summary()}</p>
+          <p className="font-semibold">
+            {quantity ? seatsOf({ selectedSeats: seats, ticket: trip }) : "No seats chosen"}
+          </p>
           <p className="t-time mt-1">{money(quantity * trip.price)}</p>
         </div>
         <Button
           disabled={!quantity || request.isPending}
-          onClick={() => request.mutate({ ticketId: trip._id, quantity, ...(seats && { selectedSeats: seats }) })}
+          onClick={() => request.mutate({ ticketId: trip._id, quantity, selectedSeats: seats })}
         >
           {request.isPending ? "Sending…" : quantity ? `Request ${count(quantity, "seat")}` : "Request seats"}
         </Button>
@@ -57,23 +55,32 @@ const SendRequest = ({ trip, quantity, seats, onFail }) => {
   );
 };
 
-const BusForm = ({ trip, max }) => {
+const SeatForm = ({ trip }) => {
   const [chosen, setChosen] = useState([]);
-  const taken = useQuery({
-    queryKey: ["seats", trip._id],
-    queryFn: () => getTakenSeats(trip._id),
-    staleTime: 0,
-  });
+  const queryClient = useQueryClient();
+  const max = Math.min(trip.quantity, MOST_SEATS);
+  const plan = useQuery({ queryKey: ["seats", trip._id], queryFn: () => getSeats(trip._id), staleTime: 0 });
+  // A failed request often means someone else just took a seat.
+  const refresh = () => {
+    plan.refetch();
+    queryClient.invalidateQueries({ queryKey: ["ticket", trip._id] });
+  };
   return (
-    <QueryView query={taken} loading="Loading seats">
-      {(seatNumbers) => {
-        const seats = chosen.filter((seat) => !seatNumbers.includes(seat));
+    <QueryView query={plan} loading="Loading seats">
+      {({ seatCount, taken }) => {
+        const seats = chosen.filter((seat) => !taken.includes(seat)).slice(0, max);
         return (
           <>
             <h2 className="t-h3">Choose up to {count(max, "seat")}</h2>
-            <BusSeats taken={seatNumbers} chosen={seats} max={max} onChange={setChosen} />
-            {/* A failed request often means someone else just took a seat. */}
-            <SendRequest trip={trip} quantity={seats.length} seats={seats} onFail={() => taken.refetch()} />
+            <SeatPlan
+              mode={trip.transportType}
+              seatCount={seatCount}
+              taken={taken}
+              chosen={seats}
+              max={max}
+              onChange={setChosen}
+            />
+            <SendRequest trip={trip} seats={seats} onFail={refresh} />
           </>
         );
       }}
@@ -81,21 +88,10 @@ const BusForm = ({ trip, max }) => {
   );
 };
 
-const CountForm = ({ trip, max }) => {
-  const [quantity, setQuantity] = useState(1);
-  return (
-    <>
-      <h2 className="t-h3">How many seats?</h2>
-      <SeatCount value={quantity} max={max} onChange={setQuantity} />
-      <SendRequest trip={trip} quantity={quantity} />
-    </>
-  );
-};
-
 const whyClosed = (trip) => {
   if (trip.verificationStatus !== "approved" || trip.isHidden) return "This trip is not on sale";
   if (hasLeft(trip)) return "This trip has left";
-  return trip.quantity < 1 ? "Every seat is sold" : "";
+  return trip.quantity < 1 ? "No seats left" : "";
 };
 
 const SeatPanel = ({ trip }) => {
@@ -130,8 +126,7 @@ const SeatPanel = ({ trip }) => {
       </>
     );
   }
-  const max = Math.min(trip.quantity, MOST_SEATS);
-  return trip.transportType === "bus" ? <BusForm trip={trip} max={max} /> : <CountForm trip={trip} max={max} />;
+  return <SeatForm trip={trip} />;
 };
 
 const Fact = ({ name, value, note }) => (

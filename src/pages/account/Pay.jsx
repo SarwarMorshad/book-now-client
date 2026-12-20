@@ -6,7 +6,8 @@ import QueryView from "../../components/QueryView";
 import Title from "../../components/Title";
 import { useBooking } from "../../hooks/useBooking";
 import { count, longDay, money } from "../../utils/format";
-import { hasLeft, routeOf, seatsOf } from "../../utils/trips";
+import { seatsOf } from "../../utils/seats";
+import { hasLeft, routeOf } from "../../utils/trips";
 import CardForm from "./CardForm";
 
 const stripe = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);

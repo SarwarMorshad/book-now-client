@@ -7,7 +7,8 @@ import Title from "../../components/Title";
 import { useBooking } from "../../hooks/useBooking";
 import { longDay, money, onDate } from "../../utils/format";
 import { MODES } from "../../utils/modes";
-import { bookingNumber, routeOf, seatsOf } from "../../utils/trips";
+import { seatsOf } from "../../utils/seats";
+import { bookingNumber, routeOf } from "../../utils/trips";
 
 const Detail = ({ name, children }) => (
   <div className="min-w-0">

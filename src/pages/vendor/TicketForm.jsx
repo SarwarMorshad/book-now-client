@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import Button from "../../components/Button";
 import { Field, FormError, Select } from "../../components/Form";
@@ -10,10 +10,10 @@ import { errorText } from "../../services/api";
 import { addTicket, updateTicket } from "../../services/tickets";
 import { canUpload } from "../../services/upload";
 import { MODES } from "../../utils/modes";
+import { PLANS } from "../../utils/seats";
 import { dayOf, departsAt } from "../../utils/trips";
 
 const LIST = "/dashboard/vendor/tickets";
-const BUS_SEATS = 40;
 const PERKS = [
   "Air Conditioning",
   "Free WiFi",
@@ -50,7 +50,8 @@ const TicketForm = ({ ticket }) => {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    control,
+    formState: { errors, dirtyFields },
   } = useForm({
     defaultValues: {
       title: ticket?.title ?? "",
@@ -64,6 +65,9 @@ const TicketForm = ({ ticket }) => {
       perks: ticket?.perks ?? [],
     },
   });
+
+  const mode = useWatch({ control, name: "transportType" });
+  const limit = `A ${mode} can have at most ${PLANS[mode].most} seats.`;
 
   const save = useMutation({
     mutationFn: (values) => (ticket ? updateTicket(ticket._id, values) : addTicket(values)),
@@ -83,13 +87,14 @@ const TicketForm = ({ ticket }) => {
       fromLocation: values.fromLocation.trim(),
       toLocation: values.toLocation.trim(),
       price: Number(values.price),
-      quantity: Number(values.quantity),
+      // Left out when unchanged, so it can't undo a sale made while this page was open.
+      quantity: ticket && !dirtyFields.quantity ? undefined : Number(values.quantity),
       imageUrl,
     });
 
   const seatsFit = (value, { transportType }) => {
     if (!Number.isInteger(Number(value))) return "Use a whole number.";
-    return transportType !== "bus" || Number(value) <= BUS_SEATS || `A bus can have at most ${BUS_SEATS} seats.`;
+    return Number(value) <= PLANS[transportType].most || limit;
   };
   // Older tickets can have extras that are not on our list. Show them so editing does not lose them.
   const perks = [...new Set([...PERKS, ...(ticket?.perks ?? [])])];
@@ -154,7 +159,7 @@ const TicketForm = ({ ticket }) => {
           type="number"
           inputMode="numeric"
           className={GROW}
-          hint={`A bus has ${BUS_SEATS} seats at most.`}
+          hint={ticket ? "Count the seats people asked for but have not paid." : limit}
           error={errors.quantity?.message}
           {...register("quantity", {
             required: "Enter the number of seats.",

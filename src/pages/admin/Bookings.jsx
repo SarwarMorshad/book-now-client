@@ -8,7 +8,8 @@ import { useListFilter } from "../../hooks/useListFilter";
 import DashboardHeading from "../../layouts/DashboardHeading";
 import { getAllBookings } from "../../services/admin";
 import { money, onDate } from "../../utils/format";
-import { bookingNumber, routeOf, seatsOf } from "../../utils/trips";
+import { seatsOf } from "../../utils/seats";
+import { bookingNumber, routeOf } from "../../utils/trips";
 
 const COLUMNS = [
   { label: "Booking", width: 17 },
