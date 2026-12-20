@@ -41,6 +41,10 @@ const ROLES = {
   },
 };
 const REFRESH = ["people", "tickets", "admin-tickets"];
+const canDo = (person) => {
+  if (person.isFraud) return "Blocked";
+  return person.isSuperAdmin ? "Super admin" : ROLES[person.role]?.can;
+};
 const textOf = (person) => `${person.name} ${person.email}`;
 
 const RoleButton = ({ person, role }) => {
@@ -81,16 +85,26 @@ const BlockButton = ({ person }) => (
   </ActionButton>
 );
 
-const PersonActions = ({ person, isMe }) => {
-  if (isMe) return <span className="text-mute">This is you</span>;
+const PersonActions = ({ person, me }) => {
+  if (person._id === me._id) return <span className="text-mute">This is you</span>;
+  if (person.isSuperAdmin) return <span className="text-mute">Can't be changed</span>;
+  if (person.role === "admin" && !me.isSuperAdmin) {
+    return <span className="text-mute">Only the super admin can change this</span>;
+  }
   if (person.isFraud) {
     return (
-      <ActionButton variant="quiet" small run={() => unblockVendor(person._id)} done="Vendor unblocked" refresh={REFRESH}>
+      <ActionButton
+        variant="quiet"
+        small
+        run={() => unblockVendor(person._id)}
+        done="Vendor unblocked"
+        refresh={REFRESH}
+      >
         Unblock vendor
       </ActionButton>
     );
   }
-  const otherRoles = Object.keys(ROLES).filter((role) => role !== person.role);
+  const otherRoles = Object.keys(ROLES).filter((role) => role !== person.role && (role !== "admin" || me.isSuperAdmin));
   return (
     <>
       {otherRoles.map((role) => (
@@ -109,10 +123,10 @@ const People = () => {
     key: person._id,
     cells: [
       <TwoLines top={person.name} bottom={person.email} />,
-      person.isFraud ? "Blocked" : ROLES[person.role]?.can,
+      canDo(person),
       onDate(person.createdAt),
       <Actions>
-        <PersonActions person={person} isMe={person._id === user._id} />
+        <PersonActions person={person} me={user} />
       </Actions>,
     ],
   });
