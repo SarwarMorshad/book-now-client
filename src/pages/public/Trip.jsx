@@ -8,7 +8,7 @@ import { getTicket } from "../../services/tickets";
 import { longDay } from "../../utils/format";
 import { MODES } from "../../utils/modes";
 import { priceOf } from "../../utils/seats";
-import { routeOf } from "../../utils/trips";
+import { arrivesText, journeyOf, routeOf } from "../../utils/trips";
 import SeatPanel from "./SeatPanel";
 
 const searchFor = (from, to) => `/tickets?${new URLSearchParams({ from, ...(to && { to }) })}`;
@@ -51,13 +51,38 @@ const TripDetails = ({ trip }) => (
           {routeOf(trip)}
         </h1>
         <p className="mt-3 break-words text-xl">{trip.title}</p>
-        <p className="mt-1 text-mute">{FLIGHTS[trip.flightType] ?? MODES[trip.transportType]?.label}</p>
+        <p className="mt-1 text-mute">
+          {[FLIGHTS[trip.flightType] ?? MODES[trip.transportType]?.label, trip.serviceNumber]
+            .filter(Boolean)
+            .join(", ")}
+        </p>
       </div>
       <dl className="my-2 flex flex-wrap gap-x-12 gap-y-6 border-y-[3px] border-forest py-6">
         <Fact name="Leaves" value={trip.departureTime} note={longDay(trip.departureDate)} />
+        {trip.durationMinutes > 0 && (
+          <Fact
+            name="Arrives"
+            value={arrivesText(trip).split(", ")[0]}
+            note={[arrivesText(trip).split(", ")[1], `takes ${journeyOf(trip)}`].filter(Boolean).join(", ")}
+          />
+        )}
         <Fact name="Price" value={priceOf(trip)} note={trip.classes.length > 1 ? "depends on the class" : "per seat"} />
         <Fact name="Free" value={trip.quantity} note={`of ${trip.seats} places`} />
       </dl>
+      {trip.boardingPoints?.length > 0 && (
+        <>
+          <h2 className="t-h3">Where to board</h2>
+          <ul className="flex flex-col gap-2">
+            {trip.boardingPoints.map(({ place, time }) => (
+              <li key={place} className="flex gap-4">
+                <span className="w-[5ch] shrink-0 font-semibold tabular-nums">{time}</span>
+                {place}
+              </li>
+            ))}
+          </ul>
+          {trip.boardingPoints.length > 1 && <p className="text-mute">You choose your place when you book.</p>}
+        </>
+      )}
       {trip.perks?.length > 0 && (
         <>
           <h2 className="t-h3">On board</h2>
