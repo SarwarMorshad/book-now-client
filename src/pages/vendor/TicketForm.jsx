@@ -11,7 +11,8 @@ import { errorText } from "../../services/api";
 import { addTicket, getClassGuide, updateTicket } from "../../services/tickets";
 import { canUpload } from "../../services/upload";
 import { MODES } from "../../utils/modes";
-import { dayOf, departsAt } from "../../utils/trips";
+import { arrivalOf, dayOf, departsAt, journeyOf } from "../../utils/trips";
+import BoardingFields from "./BoardingFields";
 import ClassFields from "./ClassFields";
 
 const LIST = "/dashboard/vendor/tickets";
@@ -41,6 +42,23 @@ const GROW = "flex-[1_1_200px]";
 const needed = (message) => ({ validate: (value) => value.trim() !== "" || message });
 const inFuture = (departureTime, { departureDate }) =>
   departsAt({ departureDate, departureTime }) > new Date() || "Choose a time that has not passed.";
+
+const ARRIVES = [
+  ["0", "The same day"],
+  ["1", "The next day"],
+  ["2", "2 days later"],
+  ["3", "3 days later"],
+];
+const minutesOf = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+
+/** Minutes from leaving to arriving, from the two times and the day it arrives. */
+const durationOf = ({ departureTime, arrivalTime, arrivalDay }) =>
+  departureTime && arrivalTime ? minutesOf(arrivalTime) - minutesOf(departureTime) + Number(arrivalDay) * 1440 : NaN;
+const sensible = (_, values) => {
+  const minutes = durationOf(values);
+  if (!(minutes >= 10)) return "It must arrive at least 10 minutes after it leaves.";
+  return minutes <= 4320 || "A trip can take 3 days at most.";
+};
 
 const Row = ({ children }) => <div className="flex flex-wrap gap-5">{children}</div>;
 
@@ -73,6 +91,10 @@ const FormFields = ({ ticket, guide }) => {
       transportType: ticket?.transportType ?? "bus",
       departureDate: dayOf(ticket),
       departureTime: ticket?.departureTime ?? "",
+      arrivalTime: arrivalOf(ticket)?.time ?? "",
+      arrivalDay: String(arrivalOf(ticket)?.days ?? 0),
+      serviceNumber: ticket?.serviceNumber ?? "",
+      boardingPoints: ticket?.boardingPoints ?? [],
       flightType: ticket?.flightType ?? "domestic",
       picked: ticket?.transportType === "bus" ? ticket.classes[0]?.key : (ticket?.classes.map(({ key }) => key) ?? ""),
       classes: Object.fromEntries((ticket?.classes ?? []).map(({ key, price, units }) => [key, { price, units }])),
@@ -81,7 +103,11 @@ const FormFields = ({ ticket, guide }) => {
     },
   });
 
-  const [mode, flightType] = useWatch({ control, name: ["transportType", "flightType"] });
+  const [mode, flightType, departureTime, arrivalTime, arrivalDay] = useWatch({
+    control,
+    name: ["transportType", "flightType", "departureTime", "arrivalTime", "arrivalDay"],
+  });
+  const minutes = durationOf({ departureTime, arrivalTime, arrivalDay });
   const kinds = guide[mode].filter(({ flight }) => mode !== "plane" || !flight || flight === flightType);
   // A bus has one type and the others a list, so the choice starts again with each way to travel.
   const clearClasses = (event) => setValue("picked", event.target.value === "bus" ? "" : []);
@@ -103,6 +129,9 @@ const FormFields = ({ ticket, guide }) => {
       flightType: values.transportType === "plane" ? values.flightType : null,
       departureDate: values.departureDate,
       departureTime: values.departureTime,
+      durationMinutes: durationOf(values),
+      serviceNumber: values.serviceNumber.trim(),
+      boardingPoints: values.boardingPoints.map(({ place, time }) => ({ place: place.trim(), time })),
       perks: values.perks,
       isClosed: values.isClosed,
       classes: classesFrom(values, kinds),
@@ -170,6 +199,30 @@ const FormFields = ({ ticket, guide }) => {
           {...register("departureTime", { required: "Choose the time.", validate: inFuture })}
         />
       </Row>
+      <Row>
+        <Field
+          label="Arrives at"
+          type="time"
+          className={GROW}
+          hint={minutes >= 10 && minutes <= 4320 ? `The trip takes ${journeyOf({ durationMinutes: minutes })}` : ""}
+          error={errors.arrivalTime?.message}
+          {...register("arrivalTime", { required: "Choose the time.", validate: sensible })}
+        />
+        <Select
+          label="Arrives on"
+          className={GROW}
+          options={ARRIVES}
+          {...register("arrivalDay", { deps: ["arrivalTime"] })}
+        />
+        <Field
+          label={MODES[mode].number}
+          className={GROW}
+          hint="Optional"
+          maxLength={40}
+          {...register("serviceNumber")}
+        />
+      </Row>
+      <BoardingFields mode={mode} register={register} control={control} errors={errors} />
       <ClassFields
         key={mode}
         kinds={kinds}

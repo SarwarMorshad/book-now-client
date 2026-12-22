@@ -1,6 +1,6 @@
 import { MODES } from "../utils/modes";
 import { shortDay } from "../utils/format";
-import { routeOf } from "../utils/trips";
+import { arrivesText, routeOf } from "../utils/trips";
 
 /**
  * A trip drawn as a ticket. `kind` is sale, request, accepted, paid or off, and the
@@ -23,6 +23,7 @@ const Ticket = ({ trip, kind = "sale", seats, children }) => {
               {mode.label}
             </span>
           )}
+          {trip?.durationMinutes > 0 && <span>Arrives {arrivesText(trip)}</span>}
           {trip?.vendorName && <span>{trip.vendorName}</span>}
           {seats && <span>{seats}</span>}
         </div>

@@ -8,7 +8,7 @@ import { useBooking } from "../../hooks/useBooking";
 import { longDay, money, onDate } from "../../utils/format";
 import { MODES } from "../../utils/modes";
 import { placesOf } from "../../utils/seats";
-import { bookingNumber, routeOf } from "../../utils/trips";
+import { arrivesText, bookingNumber, routeOf } from "../../utils/trips";
 
 const Detail = ({ name, children }) => (
   <div className="min-w-0">
@@ -62,6 +62,15 @@ const PaidTicket = () => {
                   <Detail name="Leaves">
                     {trip ? `${longDay(trip.departureDate)}, ${trip.departureTime}` : "Ask the vendor"}
                   </Detail>
+                  {trip?.durationMinutes > 0 && <Detail name="Arrives">{arrivesText(trip)}</Detail>}
+                  {booking.boardingPoint && (
+                    <Detail name="Board at">
+                      {booking.boardingPoint.place}, {booking.boardingPoint.time}
+                    </Detail>
+                  )}
+                  {trip?.serviceNumber && (
+                    <Detail name={MODES[trip.transportType]?.number}>{trip.serviceNumber}</Detail>
+                  )}
                   {booking.className && <Detail name="Class">{booking.className}</Detail>}
                   <Detail name="Place">{placesOf(booking)}</Detail>
                   <Detail name="Travel by">{MODES[trip?.transportType]?.label ?? "Ask the vendor"}</Detail>

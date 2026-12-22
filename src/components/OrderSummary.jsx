@@ -1,8 +1,11 @@
 import { count, longDay, money } from "../utils/format";
 import { seatsOf } from "../utils/seats";
-import { routeOf } from "../utils/trips";
+import { arrivesText, routeOf } from "../utils/trips";
 
-/** The trip and the seats being paid for. `booking` needs selectedSeats, item, className and totalPrice. */
+/**
+ * The trip and the seats being paid for. `booking` needs selectedSeats, item, className and totalPrice,
+ * and has the boarding point once one is chosen.
+ */
 const OrderSummary = ({ trip, booking }) => {
   const { quantity, item, totalPrice } = booking;
   return (
@@ -10,7 +13,14 @@ const OrderSummary = ({ trip, booking }) => {
       <h2 className="t-route">{routeOf(trip)}</h2>
       <p>
         {longDay(trip.departureDate)}, {trip.departureTime}
+        {trip.durationMinutes > 0 && ` to ${arrivesText(trip)}`}
         <br />
+        {booking.boardingPoint && (
+          <>
+            Board at {booking.boardingPoint.place}, {booking.boardingPoint.time}
+            <br />
+          </>
+        )}
         {trip.vendorName}
         <br />
         {seatsOf(booking)}

@@ -15,7 +15,32 @@ const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 // Kept in this browser only, so the next booking can start with it.
 const PHONE = "book-now-phone";
 
-const PassengerForm = ({ trip, kind, seats }) => {
+/** Where to get on. Shown only when there is more than one place to choose from. */
+const BoardingChoice = ({ points, value, onChange }) => (
+  <fieldset className="flex flex-col gap-3 border-t-2 border-dashed border-edge pt-5">
+    <legend className="float-left mb-1 font-display text-2xl">Where will you board?</legend>
+    <div className="clear-both flex flex-col gap-1">
+      {points.map(({ place, time }) => (
+        <label key={place} className="inline-flex min-h-11 cursor-pointer items-center gap-3">
+          <input
+            type="radio"
+            name="boarding"
+            value={place}
+            checked={value === place}
+            onChange={() => onChange(place)}
+            className="size-[22px] accent-olive"
+            required
+          />
+          <span>
+            <span className="font-semibold tabular-nums">{time}</span> {place}
+          </span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+);
+
+const PassengerForm = ({ trip, kind, seats, boarding, setBoarding }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -46,6 +71,7 @@ const PassengerForm = ({ trip, kind, seats }) => {
         ...(abroad && { passport: form.get(`passport-${i}`).trim() }),
       })),
       phone: phone.trim(),
+      ...(boarding && { boardingPoint: boarding }),
     });
   };
 
@@ -85,6 +111,9 @@ const PassengerForm = ({ trip, kind, seats }) => {
           </div>
         </fieldset>
       ))}
+      {trip.boardingPoints?.length > 1 && (
+        <BoardingChoice points={trip.boardingPoints} value={boarding} onChange={setBoarding} />
+      )}
       <div className="flex flex-col gap-4 border-t-2 border-dashed border-edge pt-5">
         <h2 className="font-display text-2xl">Contact</h2>
         <Field
@@ -127,6 +156,8 @@ const Passengers = () => {
   const [params] = useSearchParams();
   const trip = useQuery({ queryKey: ["ticket", ticketId], queryFn: () => getTicket(ticketId) });
   const seats = params.get("seats")?.split(",").filter(Boolean).slice(0, 10) ?? [];
+  // With one place to board there is nothing to choose, so it is taken as the choice.
+  const [picked, setBoarding] = useState("");
 
   return (
     <div className="page">
@@ -135,7 +166,10 @@ const Passengers = () => {
         {(data) => {
           const kind = data.classes.find(({ key }) => key === params.get("class"));
           if (!kind || !seats.length) return <Navigate to={`/tickets/${ticketId}`} replace />;
+          const points = data.boardingPoints ?? [];
+          const boarding = points.length === 1 ? points[0].place : picked;
           const draft = {
+            boardingPoint: points.find(({ place }) => place === boarding),
             selectedSeats: seats,
             item: kind.item,
             className: kind.name,
@@ -145,7 +179,7 @@ const Passengers = () => {
           return (
             <div className="flex flex-wrap items-start justify-between gap-14">
               <div className="min-w-0 flex-[1_1_420px] max-[480px]:basis-full">
-                <PassengerForm trip={data} kind={kind} seats={seats} />
+                <PassengerForm trip={data} kind={kind} seats={seats} boarding={boarding} setBoarding={setBoarding} />
               </div>
               <OrderSummary trip={data} booking={draft} />
             </div>
