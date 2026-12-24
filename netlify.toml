@@ -12,3 +12,15 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# What a page may load, and who may show it in a frame. A new outside service must be added here, or browsers block it:
+# our server, Firebase login (Google), Stripe, Google Fonts (its card form fetches ours too) and ImgBB. Styles need 'unsafe-inline' for the pop-up messages.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://js.stripe.com https://*.js.stripe.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://book-now-server-two.vercel.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.stripe.com https://api.imgbb.com https://fonts.googleapis.com; frame-src https://book-now-acaca.firebaseapp.com https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
