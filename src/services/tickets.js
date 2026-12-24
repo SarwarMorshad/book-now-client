@@ -13,4 +13,6 @@ export const getClassGuide = async () => (await api.get("/tickets/classes")).dat
 export const getVendorTickets = async () => (await api.get("/tickets/vendor/my-tickets")).data.tickets;
 export const addTicket = (ticket) => api.post("/tickets", ticket);
 export const updateTicket = (id, changes) => api.patch(`/tickets/${id}`, changes);
+/** For a trip people have booked: they all get their money back. */
+export const cancelTrip = (id) => api.patch(`/tickets/${id}/cancel`);
 export const deleteTicket = (id) => api.delete(`/tickets/${id}`);

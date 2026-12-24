@@ -26,7 +26,7 @@ const Hero = () => (
     <div className="wrap relative z-[1] pt-7 min-[821px]:pb-24 min-[821px]:pt-10">
       <h1 className="hero-title max-w-[4em]">Skip the counter</h1>
       <p className="mt-4 max-w-[32ch] text-xl font-semibold leading-[1.35]">
-        Choose your seat now. Pay only after the vendor says yes.
+        Choose your seat now. Pay by card and your ticket is ready at once.
       </p>
     </div>
     <img src={hero} alt="" fetchPriority="high" className="hero-art" />
@@ -90,7 +90,10 @@ const Home = () => {
           <WaysToTravel trips={tickets.data ?? []} />
         </section>
 
-        <section className="wrap flex flex-col gap-6" style={{ paddingBlock: "clamp(36px, 4vw, 56px) clamp(56px, 7vw, 96px)" }}>
+        <section
+          className="wrap flex flex-col gap-6"
+          style={{ paddingBlock: "clamp(36px, 4vw, 56px) clamp(56px, 7vw, 96px)" }}
+        >
           <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="t-h2">Leaving soon</h2>
             <Link to="/tickets" className="link">

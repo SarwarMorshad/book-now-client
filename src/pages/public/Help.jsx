@@ -1,6 +1,7 @@
 import Band from "../../components/Band";
 import Button from "../../components/Button";
 import { Field, TextArea } from "../../components/Form";
+import RefundRules from "../../components/RefundRules";
 import Steps from "../../components/Steps";
 import Title from "../../components/Title";
 
@@ -20,7 +21,7 @@ const QUESTIONS = [
   ],
   [
     "Can I cancel?",
-    "Before you pay, choose Let these seats go on the payment page. A paid ticket can't be cancelled on the website yet, so contact the vendor.",
+    "Before you pay, choose Let these seats go on the payment page. A paid ticket can be cancelled in My bookings until the trip leaves. You see how much you get back before you confirm.",
   ],
   [
     "Where is my ticket?",
@@ -28,7 +29,7 @@ const QUESTIONS = [
   ],
   [
     "Why was my payment given back?",
-    "You paid after your 15 minutes ran out, and someone else had taken the seats by then. The money goes back to your card.",
+    "You cancelled the ticket, the vendor cancelled the trip, or you paid after your 15 minutes ran out and someone else had the seats by then. The money goes back to your card.",
   ],
   [
     "How do I sell tickets?",
@@ -77,6 +78,12 @@ const Help = () => (
     </section>
     <div className="page !flex-row flex-wrap items-start !gap-16">
       <section className="min-w-0 flex-[999_1_520px] max-[600px]:basis-full">
+        <div className="mb-12 max-w-[64ch]">
+          <h2 className="t-h2 mb-6" id="refunds">
+            Cancelling and refunds
+          </h2>
+          <RefundRules />
+        </div>
         <h2 className="t-h2 mb-6">Common questions</h2>
         {QUESTIONS.map(([question, answer]) => (
           <details key={question} open className="border-t-2 border-forest py-[18px]">
