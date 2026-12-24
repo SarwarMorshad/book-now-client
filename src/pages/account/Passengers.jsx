@@ -83,6 +83,12 @@ const PassengerForm = ({ trip, kind, seats, boarding, setBoarding }) => {
           Enter each name as it is on their {abroad ? "passport" : "ID card"}. We hold your {kind.item}s for 15 minutes
           once you continue.
         </p>
+        {abroad && (
+          <p className="max-w-[60ch] text-mute">
+            We lock passport numbers and only show them to the vendor who checks your ticket. We delete them 7 days
+            after the flight leaves, or at once if you cancel your ticket.
+          </p>
+        )}
       </div>
       {seats.map((seat, i) => (
         <fieldset key={seat} className="flex flex-col gap-4 border-t-2 border-dashed border-edge pt-5">
