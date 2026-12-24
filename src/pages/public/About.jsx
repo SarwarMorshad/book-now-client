@@ -23,8 +23,8 @@ const About = () => (
     <Title>About</Title>
     <main id="main" tabIndex={-1} className="page !gap-12 outline-none">
       <p className="max-w-[46ch] text-2xl leading-[1.4]">
-        Book Now puts bus, train, launch and plane tickets from many vendors in one place. You choose the seats, the
-        vendor confirms them, and only then do you pay.
+        Book Now puts bus, train, launch and plane tickets from many vendors in one place. You choose your seats, pay by
+        card, and your ticket is ready at once.
       </p>
       <div className="flex flex-wrap gap-8">
         {ROLES.map(([title, text]) => (
