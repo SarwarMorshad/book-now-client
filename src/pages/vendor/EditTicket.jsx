@@ -12,7 +12,9 @@ const EditTicket = () => {
   const tickets = useQuery({ queryKey: ["vendor-tickets"], queryFn: getVendorTickets });
   return (
     <>
-      <DashboardHeading title="Change a ticket">Travellers see your changes straight away.</DashboardHeading>
+      <DashboardHeading title="Change a ticket">
+        If you change the route, times or boarding places, an admin checks the trip again before it goes back on sale.
+      </DashboardHeading>
       <QueryView query={tickets} loading="Loading the ticket">
         {(list) => {
           const ticket = list.find((item) => item._id === ticketId);
