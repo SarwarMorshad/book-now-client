@@ -11,7 +11,7 @@ const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL;
 const STEPS = [
   ["Choose your seats", "Pick a trip, a class and your seats, then enter who is travelling."],
   ["Pay within 15 minutes", "We hold your seats while you pay by card. If time runs out, they go back on sale."],
-  ["Travel", "Your ticket is ready as soon as you pay. Open it and show it when you board."],
+  ["Travel", "Your ticket is ready as soon as you pay. Open it and show its QR code when you board."],
 ];
 
 const QUESTIONS = [

@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import DataTable, { TwoLines } from "../../components/DataTable";
 import Notice from "../../components/Notice";
 import QueryView from "../../components/QueryView";
+import Riders from "../../components/Riders";
+import Status from "../../components/Status";
 import TripCell from "../../components/TripCell";
 import DashboardHeading from "../../layouts/DashboardHeading";
 import { getVendorBookings } from "../../services/bookings";
@@ -17,18 +19,6 @@ const COLUMNS = [
   { label: "Paid", width: 12, num: true },
 ];
 
-/** Seat and name, one per line. Older bookings have no names. */
-const Riders = ({ booking }) => (
-  <ul className="flex flex-col gap-0.5">
-    {booking.selectedSeats.map((seat, i) => (
-      <li key={seat} className="flex gap-2">
-        <span className="min-w-[3.5ch] font-semibold tabular-nums">{seat}</span>
-        <span className="min-w-0 break-words">{booking.passengers?.[i]?.name ?? booking.user?.name ?? ""}</span>
-      </li>
-    ))}
-  </ul>
-);
-
 const rowFor = (booking) => ({
   key: booking._id,
   cells: [
@@ -41,7 +31,10 @@ const rowFor = (booking) => ({
     ) : (
       booking.user?.email
     ),
-    <TwoLines top={bookingNumber(booking)} bottom={booking.className} />,
+    <>
+      <TwoLines top={bookingNumber(booking)} bottom={booking.className} />
+      {booking.boardedAt && <Status look="done">On board</Status>}
+    </>,
     <TwoLines top={money(booking.totalPrice)} bottom={onDate(booking.paidAt)} />,
   ],
 });
