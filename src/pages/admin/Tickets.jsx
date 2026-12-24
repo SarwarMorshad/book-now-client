@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import ActionButton from "../../components/ActionButton";
+import CancelTrip from "../../components/CancelTrip";
 import ClassPrices from "../../components/ClassPrices";
 import DataTable, { Actions, TwoLines } from "../../components/DataTable";
 import ListFilter from "../../components/ListFilter";
@@ -9,8 +10,8 @@ import { TicketStatus } from "../../components/Status";
 import TripCell from "../../components/TripCell";
 import { useListFilter } from "../../hooks/useListFilter";
 import DashboardHeading from "../../layouts/DashboardHeading";
-import { approveTicket, getAllTickets, rejectTicket, toggleOnHome } from "../../services/admin";
-import { routeOf } from "../../utils/trips";
+import { approveTicket, cancelAnyTrip, getAllTickets, rejectTicket, toggleOnHome } from "../../services/admin";
+import { hasLeft, routeOf } from "../../utils/trips";
 
 const COLUMNS = [
   { label: "Trip", width: 23 },
@@ -84,6 +85,9 @@ const rowFor = (ticket) => ({
       {TESTS.pending(ticket) && <RejectButton ticket={ticket} />}
       {TESTS.approved(ticket) && <HomePageButton ticket={ticket} />}
       {(TESTS.pending(ticket) || TESTS.rejected(ticket)) && <ApproveButton ticket={ticket} />}
+      {ticket.isBooked && !TESTS.cancelled(ticket) && !hasLeft(ticket) && (
+        <CancelTrip ticket={ticket} run={cancelAnyTrip} refresh={[...REFRESH, "all-bookings"]} />
+      )}
     </Actions>,
   ],
 });
