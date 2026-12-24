@@ -54,6 +54,6 @@ export const TwoLines = ({ top, bottom }) => (
   </>
 );
 
-export const Actions = ({ children }) => <div className="flex justify-end gap-2">{children}</div>;
+export const Actions = ({ children }) => <div className="flex flex-wrap justify-end gap-2">{children}</div>;
 
 export default DataTable;

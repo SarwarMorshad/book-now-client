@@ -29,7 +29,7 @@ const QUESTIONS = [
   ],
   [
     "Why was my payment given back?",
-    "You cancelled the ticket, the vendor cancelled the trip, or you paid after your 15 minutes ran out and someone else had the seats by then. The money goes back to your card.",
+    "You cancelled the ticket, the trip was cancelled, or you paid after your 15 minutes ran out and someone else had the seats by then. The money goes back to your card.",
   ],
   [
     "How do I sell tickets?",
