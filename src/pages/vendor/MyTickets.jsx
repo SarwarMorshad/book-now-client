@@ -8,8 +8,9 @@ import { TicketStatus } from "../../components/Status";
 import TripCell from "../../components/TripCell";
 import { seatsIn, useVendorSales } from "../../hooks/useVendorSales";
 import DashboardHeading from "../../layouts/DashboardHeading";
-import { deleteTicket } from "../../services/tickets";
-import { routeOf } from "../../utils/trips";
+import { cancelTrip, deleteTicket } from "../../services/tickets";
+import { hasLeft, routeOf } from "../../utils/trips";
+import { longDay } from "../../utils/format";
 import AddButton from "./AddButton";
 
 const COLUMNS = [
@@ -22,11 +23,35 @@ const COLUMNS = [
 
 const TicketActions = ({ ticket }) => (
   <Actions>
-    <Button to={`/dashboard/vendor/tickets/${ticket._id}`} variant="quiet" small aria-label={`Edit ${routeOf(ticket)}`}>
-      Edit
-    </Button>
-    {/* People who booked would lose their trip, so the server refuses this too. */}
-    {!ticket.isBooked && (
+    {ticket.verificationStatus !== "rejected" && (
+      <Button
+        to={`/dashboard/vendor/tickets/${ticket._id}`}
+        variant="quiet"
+        small
+        aria-label={`Edit ${routeOf(ticket)}`}
+      >
+        Edit
+      </Button>
+    )}
+    {/* People have booked it, so it can't just disappear: they get their money back. */}
+    {ticket.isBooked && !hasLeft(ticket) && (
+      <ActionButton
+        variant="bad"
+        small
+        run={() => cancelTrip(ticket._id)}
+        done={({ data }) => data.message}
+        refresh={["vendor-tickets", "vendor-bookings", "tickets"]}
+        confirm={{
+          title: "Cancel this trip?",
+          body: `${routeOf(ticket)}, ${longDay(ticket.departureDate)} at ${ticket.departureTime}. Everyone who booked loses their seats and gets all of their money back. You can't undo this.`,
+          yes: "Cancel trip",
+          no: "Keep it",
+        }}
+      >
+        Cancel trip
+      </ActionButton>
+    )}
+    {!ticket.isBooked && ticket.verificationStatus !== "rejected" && (
       <ActionButton
         variant="bad"
         small
@@ -55,8 +80,8 @@ const rowFor = (ticket, paid) => {
       <TicketStatus status={ticket.verificationStatus} />,
       `${sold} of ${ticket.seats}`,
       <ClassPrices classes={ticket.classes} />,
-      // The server does not let a vendor change or delete a rejected ticket.
-      ticket.verificationStatus !== "rejected" && <TicketActions ticket={ticket} />,
+      // The server refuses changes to a cancelled trip, and only lets a rejected one be cancelled.
+      ticket.verificationStatus !== "cancelled" && <TicketActions ticket={ticket} />,
     ],
   };
 };
@@ -66,8 +91,8 @@ const MyTickets = () => {
   return (
     <>
       <DashboardHeading title="My tickets" action={<AddButton />}>
-        Travellers see a ticket once an admin has approved it. You can&apos;t delete a trip people have booked, but you
-        can edit it to stop selling.
+        Travellers see a ticket once an admin has approved it. If people have booked a trip, you can edit it to stop
+        selling, or cancel it and give everyone their money back.
       </DashboardHeading>
       <QueryView query={sales} loading="Loading your tickets">
         {({ tickets, paid }) =>

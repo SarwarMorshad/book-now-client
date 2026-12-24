@@ -1,12 +1,14 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import Button from "../../components/Button";
+import CancelTicket from "../../components/CancelTicket";
 import Notice from "../../components/Notice";
 import QueryView from "../../components/QueryView";
 import Title from "../../components/Title";
 import { useBooking } from "../../hooks/useBooking";
 import { longDay, money, onDate } from "../../utils/format";
 import { MODES } from "../../utils/modes";
+import { refundText } from "../../utils/refunds";
 import { placesOf } from "../../utils/seats";
 import { arrivesText, bookingNumber, routeOf } from "../../utils/trips";
 
@@ -39,6 +41,7 @@ const Passengers = ({ booking, fallback }) => {
 const PaidTicket = () => {
   const { user } = useAuth();
   const { query, booking } = useBooking();
+  const navigate = useNavigate();
   const trip = booking?.ticket;
 
   return (
@@ -47,8 +50,13 @@ const PaidTicket = () => {
       <QueryView query={query} loading="Loading your ticket">
         {() =>
           booking?.status !== "paid" ? (
-            <Notice title="No ticket here yet" action={<Button to="/my-bookings">Open my bookings</Button>}>
-              A ticket appears after you pay for the booking.
+            <Notice
+              title={booking?.status === "ticketCancelled" ? "This ticket was cancelled" : "No ticket here yet"}
+              action={<Button to="/my-bookings">Open my bookings</Button>}
+            >
+              {booking?.status === "ticketCancelled"
+                ? refundText(booking)
+                : "A ticket appears after you pay for the booking."}
             </Notice>
           ) : (
             <>
@@ -83,6 +91,7 @@ const PaidTicket = () => {
               </article>
               <div className="no-print flex flex-wrap items-center gap-5">
                 <Button onClick={() => window.print()}>Print or save as PDF</Button>
+                <CancelTicket booking={booking} after={() => navigate("/my-bookings", { replace: true })} />
                 <Link to="/my-bookings" className="link">
                   Back to my bookings
                 </Link>

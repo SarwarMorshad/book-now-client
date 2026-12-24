@@ -6,22 +6,25 @@ import Button from "./Button";
 
 /**
  * A button that changes something on the server, then reloads the lists named in `refresh`.
- * With `confirm` ({ title, body, yes }) it asks first. `after` runs once it worked.
+ * `done` is the message, or makes it from the reply. With `confirm` ({ title, body, yes }) it asks first. `after` runs once it worked.
  */
 const ActionButton = ({ run, done, refresh = [], confirm, after, children, ...props }) => {
   const dialog = useRef(null);
   const queryClient = useQueryClient();
+  const reload = () => Promise.all(refresh.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
   const action = useMutation({
     mutationFn: run,
-    onSuccess: async () => {
+    onSuccess: async (reply) => {
       dialog.current?.close();
-      if (done) toast.success(done);
-      await Promise.all(refresh.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
+      if (done) toast.success(typeof done === "function" ? done(reply) : done);
+      await reload();
       after?.();
     },
     onError: (error) => {
       dialog.current?.close();
       toast.error(errorText(error));
+      // It often fails because something changed meanwhile, so show how things are now.
+      reload();
     },
   });
   const start = () => action.mutate();

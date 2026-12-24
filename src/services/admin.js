@@ -11,3 +11,4 @@ export const blockVendor = (id) => api.patch(`/admin/users/${id}/fraud`);
 export const unblockVendor = (id) => api.patch(`/admin/users/${id}/remove-fraud`);
 
 export const getAllBookings = async () => (await api.get("/admin/bookings")).data.bookings;
+export const sendRefunds = () => api.post("/admin/refunds/send");
