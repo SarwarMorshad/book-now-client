@@ -24,7 +24,10 @@ const codeIn = (text) => {
 };
 
 const VERDICT = {
-  ready: () => ["This ticket is good", "Check the names, then let them board."],
+  ready: ({ passengers }) => [
+    "This ticket is good",
+    `Check the names${passengers?.some(({ passport }) => passport) ? " and passports" : ""}, then let them board.`,
+  ],
   used: ({ boardedAt }) => ["Already used", `Someone boarded with this ticket on ${boardedOn(boardedAt)}.`],
   cancelled: () => ["Cancelled", "The money was given back. This ticket can't be used."],
   unpaid: () => ["Not paid", "There is no ticket for this booking."],
