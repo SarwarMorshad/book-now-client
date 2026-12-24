@@ -1,6 +1,6 @@
 import { clock, useCountdown } from "../hooks/useCountdown";
 import { money } from "../utils/format";
-import { refundText } from "../utils/refunds";
+import { isTripCancelled, refundText } from "../utils/refunds";
 import { seatsOf } from "../utils/seats";
 import { bookingNumber } from "../utils/trips";
 import Button from "./Button";
@@ -17,7 +17,7 @@ const ENDED = {
 
 const endOf = (booking) => {
   if (booking.status !== "ticketCancelled") return ENDED[booking.status] ?? ["Not booked", ""];
-  return [booking.cancelledBy === "vendor" ? "Trip cancelled by vendor" : "Cancelled", refundText(booking)];
+  return [isTripCancelled(booking) ? "Trip cancelled" : "Cancelled", refundText(booking)];
 };
 
 const Held = ({ booking }) => {

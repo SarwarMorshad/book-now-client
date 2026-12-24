@@ -7,12 +7,15 @@ import TripCell from "../../components/TripCell";
 import { moneyIn, seatsIn, useVendorSales } from "../../hooks/useVendorSales";
 import DashboardHeading from "../../layouts/DashboardHeading";
 import { money } from "../../utils/format";
+import { keptOf } from "../../utils/refunds";
 import { hasLeft } from "../../utils/trips";
 
 const COLUMNS = [
-  { label: "Trip", width: 52 },
-  { label: "Seats sold", width: 22, num: true },
-  { label: "Earned", width: 26, num: true },
+  { label: "Trip", width: 36 },
+  { label: "Seats sold", width: 14, num: true },
+  { label: "From tickets", width: 16, num: true },
+  { label: "From cancelled tickets", width: 20, num: true },
+  { label: "Earned", width: 14, num: true },
 ];
 
 const paidOn = (booking) => new Date(booking.paidAt ?? booking.updatedAt);
@@ -24,6 +27,14 @@ const byTrip = (bookings) =>
     .map((ticketId) => bookings.filter((booking) => booking.ticketId === ticketId))
     .sort((a, b) => moneyIn(b) - moneyIn(a));
 
+const isPaid = ({ status }) => status === "paid";
+/** Seats sold, then the money from tickets, from cancelled ones, and in all. */
+const totals = (bookings) => {
+  const paid = bookings.filter(isPaid);
+  const kept = moneyIn(bookings) - moneyIn(paid);
+  return [seatsIn(paid), money(moneyIn(paid)), kept ? money(kept) : "", money(moneyIn(bookings))];
+};
+
 const Big = ({ name, value }) => (
   <div>
     <dt className="font-semibold">{name}</dt>
@@ -31,10 +42,12 @@ const Big = ({ name, value }) => (
   </div>
 );
 
-const SalesReport = ({ tickets, paid }) => {
+const SalesReport = ({ tickets, paid, cancelled }) => {
   const [month, setMonth] = useState("");
-  const months = [...new Set([...paid].sort((a, b) => paidOn(b) - paidOn(a)).map(monthOf))];
-  const shown = paid.filter((booking) => !month || monthOf(booking) === month);
+  // Of a cancelled ticket, only what was not given back counts as a sale.
+  const sales = [...paid, ...cancelled.filter(keptOf)];
+  const months = [...new Set([...sales].sort((a, b) => paidOn(b) - paidOn(a)).map(monthOf))];
+  const shown = sales.filter((booking) => !month || monthOf(booking) === month);
   const onSale = tickets.filter((ticket) => ticket.verificationStatus === "approved" && !hasLeft(ticket));
 
   return (
@@ -48,7 +61,7 @@ const SalesReport = ({ tickets, paid }) => {
       />
       <dl className="mb-8 flex flex-wrap gap-x-16 gap-y-6 border-y-[3px] border-forest py-6">
         <Big name="Earned" value={money(moneyIn(shown))} />
-        <Big name="Seats sold" value={seatsIn(shown)} />
+        <Big name="Seats sold" value={seatsIn(shown.filter(isPaid))} />
         <Big name="Trips on sale now" value={onSale.length} />
       </dl>
       {shown.length ? (
@@ -57,9 +70,9 @@ const SalesReport = ({ tickets, paid }) => {
           columns={COLUMNS}
           rows={byTrip(shown).map((bookings) => ({
             key: bookings[0].ticketId,
-            cells: [<TripCell trip={bookings[0].ticket} />, seatsIn(bookings), money(moneyIn(bookings))],
+            cells: [<TripCell trip={bookings[0].ticket} />, ...totals(bookings)],
           }))}
-          foot={["Total", seatsIn(shown), money(moneyIn(shown))]}
+          foot={["Total", ...totals(shown)]}
         />
       ) : (
         <Notice title="No sales yet">When a traveller pays for your seats, the sale appears here.</Notice>
@@ -72,7 +85,9 @@ const Sales = () => {
   const sales = useVendorSales();
   return (
     <>
-      <DashboardHeading title="Sales">Money from tickets that travellers have paid for.</DashboardHeading>
+      <DashboardHeading title="Sales">
+        Money from paid tickets, and what you keep when a traveller cancels.
+      </DashboardHeading>
       <QueryView query={sales} loading="Loading your sales">
         {(data) => <SalesReport {...data} />}
       </QueryView>
