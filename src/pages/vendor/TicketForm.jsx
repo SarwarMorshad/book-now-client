@@ -11,7 +11,8 @@ import { errorText } from "../../services/api";
 import { addTicket, getClassGuide, updateTicket } from "../../services/tickets";
 import { canUpload } from "../../services/upload";
 import { MODES } from "../../utils/modes";
-import { arrivalOf, dayOf, departsAt, journeyOf } from "../../utils/trips";
+import { longDay } from "../../utils/format";
+import { arrivalOf, arrivesText, dayOf, departsAt, journeyOf, routeOf } from "../../utils/trips";
 import BoardingFields from "./BoardingFields";
 import ClassFields from "./ClassFields";
 
@@ -60,6 +61,25 @@ const sensible = (_, values) => {
   return minutes <= 4320 || "A trip can take 3 days at most.";
 };
 
+/** Shown in place of the journey fields once people have booked. The server refuses these changes too. */
+const LockedJourney = ({ ticket }) => (
+  <section className="flex flex-col gap-2 rounded-lg bg-panel p-5" aria-label="The journey">
+    <h2 className="t-h3">{routeOf(ticket)}</h2>
+    <p>
+      {MODES[ticket.transportType].label}, {longDay(ticket.departureDate)}, {ticket.departureTime}
+      {ticket.durationMinutes > 0 && ` to ${arrivesText(ticket)}`}
+    </p>
+    {ticket.boardingPoints?.map(({ place, time }) => (
+      <p key={place}>
+        Board at {place}, {time}
+      </p>
+    ))}
+    <p className="text-mute">
+      People have booked seats, so the route, times, boarding places and number of seats can&apos;t change.
+    </p>
+  </section>
+);
+
 const Row = ({ children }) => <div className="flex flex-wrap gap-5">{children}</div>;
 
 /** The chosen classes in the form the server expects. */
@@ -107,6 +127,7 @@ const FormFields = ({ ticket, guide }) => {
     control,
     name: ["transportType", "flightType", "departureTime", "arrivalTime", "arrivalDay"],
   });
+  const locked = Boolean(ticket?.isBooked);
   const minutes = durationOf({ departureTime, arrivalTime, arrivalDay });
   const kinds = guide[mode].filter(({ flight }) => mode !== "plane" || !flight || flight === flightType);
   // A bus has one type and the others a list, so the choice starts again with each way to travel.
@@ -114,8 +135,8 @@ const FormFields = ({ ticket, guide }) => {
 
   const save = useMutation({
     mutationFn: (values) => (ticket ? updateTicket(ticket._id, values) : addTicket(values)),
-    onSuccess: () => {
-      toast.success(ticket ? "Changes saved" : "Sent. An admin will check it soon.");
+    onSuccess: ({ data }) => {
+      toast.success(data.message);
       queryClient.invalidateQueries({ queryKey: ["vendor-tickets"] });
       queryClient.invalidateQueries({ queryKey: ["tickets"] });
       if (ticket) queryClient.invalidateQueries({ queryKey: ["ticket", ticket._id] });
@@ -125,19 +146,21 @@ const FormFields = ({ ticket, guide }) => {
 
   const submit = (values) =>
     save.mutate({
-      transportType: values.transportType,
-      flightType: values.transportType === "plane" ? values.flightType : null,
-      departureDate: values.departureDate,
-      departureTime: values.departureTime,
-      durationMinutes: durationOf(values),
+      ...(!locked && {
+        transportType: values.transportType,
+        flightType: values.transportType === "plane" ? values.flightType : null,
+        fromLocation: values.fromLocation.trim(),
+        toLocation: values.toLocation.trim(),
+        departureDate: values.departureDate,
+        departureTime: values.departureTime,
+        durationMinutes: durationOf(values),
+        boardingPoints: values.boardingPoints.map(({ place, time }) => ({ place: place.trim(), time })),
+      }),
       serviceNumber: values.serviceNumber.trim(),
-      boardingPoints: values.boardingPoints.map(({ place, time }) => ({ place: place.trim(), time })),
       perks: values.perks,
       isClosed: values.isClosed,
       classes: classesFrom(values, kinds),
       title: values.title.trim(),
-      fromLocation: values.fromLocation.trim(),
-      toLocation: values.toLocation.trim(),
       imageUrl,
     });
 
@@ -152,68 +175,77 @@ const FormFields = ({ ticket, guide }) => {
         error={errors.title?.message}
         {...register("title", needed("Give the ticket a name."))}
       />
+      {locked ? (
+        <LockedJourney ticket={ticket} />
+      ) : (
+        <>
+          <Row>
+            <Field
+              label="From"
+              placeholder="Dhaka"
+              className={GROW}
+              error={errors.fromLocation?.message}
+              {...register("fromLocation", needed("Enter the city it leaves from."))}
+            />
+            <Field
+              label="To"
+              placeholder="Chattogram"
+              className={GROW}
+              error={errors.toLocation?.message}
+              {...register("toLocation", needed("Enter the city it goes to."))}
+            />
+          </Row>
+          <Row>
+            <Select
+              label="Travel by"
+              className={GROW}
+              options={MODE_OPTIONS}
+              {...register("transportType", { onChange: clearClasses })}
+            />
+            {mode === "plane" && (
+              <Select
+                label="Flight"
+                className={GROW}
+                options={FLIGHT_OPTIONS}
+                {...register("flightType", { onChange: () => setValue("picked", []) })}
+              />
+            )}
+            <Field
+              label="Date"
+              type="date"
+              className={GROW}
+              error={errors.departureDate?.message}
+              {...register("departureDate", { required: "Choose the date." })}
+            />
+            <Field
+              label="Leaves at"
+              type="time"
+              className={GROW}
+              hint="Bangladesh time"
+              error={errors.departureTime?.message}
+              {...register("departureTime", { required: "Choose the time.", validate: inFuture })}
+            />
+          </Row>
+          <Row>
+            <Field
+              label="Arrives at"
+              type="time"
+              className={GROW}
+              hint={minutes >= 10 && minutes <= 4320 ? `The trip takes ${journeyOf({ durationMinutes: minutes })}` : ""}
+              error={errors.arrivalTime?.message}
+              {...register("arrivalTime", { required: "Choose the time.", validate: sensible })}
+            />
+            <Select
+              label="Arrives on"
+              className={GROW}
+              options={ARRIVES}
+              {...register("arrivalDay", { deps: ["arrivalTime"] })}
+            />
+          </Row>
+          <BoardingFields mode={mode} register={register} control={control} errors={errors} />
+        </>
+      )}
       <Row>
-        <Field
-          label="From"
-          placeholder="Dhaka"
-          className={GROW}
-          error={errors.fromLocation?.message}
-          {...register("fromLocation", needed("Enter the city it leaves from."))}
-        />
-        <Field
-          label="To"
-          placeholder="Chattogram"
-          className={GROW}
-          error={errors.toLocation?.message}
-          {...register("toLocation", needed("Enter the city it goes to."))}
-        />
-      </Row>
-      <Row>
-        <Select
-          label="Travel by"
-          className={GROW}
-          options={MODE_OPTIONS}
-          {...register("transportType", { onChange: clearClasses })}
-        />
-        {mode === "plane" && (
-          <Select
-            label="Flight"
-            className={GROW}
-            options={FLIGHT_OPTIONS}
-            {...register("flightType", { onChange: () => setValue("picked", []) })}
-          />
-        )}
-        <Field
-          label="Date"
-          type="date"
-          className={GROW}
-          error={errors.departureDate?.message}
-          {...register("departureDate", { required: "Choose the date." })}
-        />
-        <Field
-          label="Leaves at"
-          type="time"
-          className={GROW}
-          hint="Bangladesh time"
-          error={errors.departureTime?.message}
-          {...register("departureTime", { required: "Choose the time.", validate: inFuture })}
-        />
-      </Row>
-      <Row>
-        <Field
-          label="Arrives at"
-          type="time"
-          className={GROW}
-          hint={minutes >= 10 && minutes <= 4320 ? `The trip takes ${journeyOf({ durationMinutes: minutes })}` : ""}
-          error={errors.arrivalTime?.message}
-          {...register("arrivalTime", { required: "Choose the time.", validate: sensible })}
-        />
-        <Select
-          label="Arrives on"
-          className={GROW}
-          options={ARRIVES}
-          {...register("arrivalDay", { deps: ["arrivalTime"] })}
-        />
         <Field
           label={MODES[mode].number}
           className={GROW}
@@ -222,7 +254,6 @@ const FormFields = ({ ticket, guide }) => {
           {...register("serviceNumber")}
         />
       </Row>
-      <BoardingFields mode={mode} register={register} control={control} errors={errors} />
       <ClassFields
         key={mode}
         kinds={kinds}
