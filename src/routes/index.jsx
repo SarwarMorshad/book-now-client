@@ -86,6 +86,7 @@ const router = createBrowserRouter([
             ...dashboardLayout,
             children: [
               { path: "bookings", ...page(() => import("../pages/vendor/Bookings")) },
+              { path: "check", ...page(() => import("../pages/vendor/CheckTickets")) },
               { path: "tickets", ...page(() => import("../pages/vendor/MyTickets")) },
               { path: "tickets/new", ...page(() => import("../pages/vendor/NewTicket")) },
               { path: "tickets/:ticketId", ...page(() => import("../pages/vendor/EditTicket")) },
