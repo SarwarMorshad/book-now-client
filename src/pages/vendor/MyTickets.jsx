@@ -1,5 +1,6 @@
 import ActionButton from "../../components/ActionButton";
 import Button from "../../components/Button";
+import CancelTrip from "../../components/CancelTrip";
 import ClassPrices from "../../components/ClassPrices";
 import DataTable, { Actions } from "../../components/DataTable";
 import Notice from "../../components/Notice";
@@ -10,7 +11,6 @@ import { seatsIn, useVendorSales } from "../../hooks/useVendorSales";
 import DashboardHeading from "../../layouts/DashboardHeading";
 import { cancelTrip, deleteTicket } from "../../services/tickets";
 import { hasLeft, routeOf } from "../../utils/trips";
-import { longDay } from "../../utils/format";
 import AddButton from "./AddButton";
 
 const COLUMNS = [
@@ -35,21 +35,7 @@ const TicketActions = ({ ticket }) => (
     )}
     {/* People have booked it, so it can't just disappear: they get their money back. */}
     {ticket.isBooked && !hasLeft(ticket) && (
-      <ActionButton
-        variant="bad"
-        small
-        run={() => cancelTrip(ticket._id)}
-        done={({ data }) => data.message}
-        refresh={["vendor-tickets", "vendor-bookings", "tickets"]}
-        confirm={{
-          title: "Cancel this trip?",
-          body: `${routeOf(ticket)}, ${longDay(ticket.departureDate)} at ${ticket.departureTime}. Everyone who booked loses their seats and gets all of their money back. You can't undo this.`,
-          yes: "Cancel trip",
-          no: "Keep it",
-        }}
-      >
-        Cancel trip
-      </ActionButton>
+      <CancelTrip ticket={ticket} run={cancelTrip} refresh={["vendor-tickets", "vendor-bookings", "tickets"]} />
     )}
     {!ticket.isBooked && ticket.verificationStatus !== "rejected" && (
       <ActionButton

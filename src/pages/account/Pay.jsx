@@ -9,6 +9,7 @@ import RefundRules from "../../components/RefundRules";
 import Title from "../../components/Title";
 import { useBooking } from "../../hooks/useBooking";
 import { clock, useCountdown } from "../../hooks/useCountdown";
+import { isTripCancelled } from "../../utils/refunds";
 import CardForm from "./CardForm";
 
 const stripe = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
@@ -70,8 +71,8 @@ const Pay = () => {
               />
             );
           }
-          const byVendor = booking?.cancelledBy === "vendor";
-          const action = byVendor ? (
+          const isOff = isTripCancelled(booking);
+          const action = isOff ? (
             <Button to="/tickets">Find another trip</Button>
           ) : booking?.ticket ? (
             <Button to={`/tickets/${booking.ticketId}?class=${booking.classKey}`}>Choose seats again</Button>
@@ -80,9 +81,7 @@ const Pay = () => {
           );
           return (
             <Notice
-              title={
-                byVendor ? "The vendor cancelled this trip" : (WHY_NOT[booking?.status] ?? "We can't find this booking")
-              }
+              title={isOff ? "This trip was cancelled" : (WHY_NOT[booking?.status] ?? "We can't find this booking")}
               action={action}
             />
           );

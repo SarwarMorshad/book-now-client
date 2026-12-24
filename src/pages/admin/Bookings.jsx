@@ -3,6 +3,7 @@ import ActionButton from "../../components/ActionButton";
 import DataTable, { TwoLines } from "../../components/DataTable";
 import ListFilter from "../../components/ListFilter";
 import Notice from "../../components/Notice";
+import Phone from "../../components/Phone";
 import QueryView from "../../components/QueryView";
 import { BookingStatus } from "../../components/Status";
 import { useListFilter } from "../../hooks/useListFilter";
@@ -67,7 +68,10 @@ const rowFor = (booking) => ({
   key: booking._id,
   cells: [
     <TwoLines top={bookingNumber(booking)} bottom={onDate(booking.createdAt)} />,
-    <TwoLines top={booking.user?.name ?? "Deleted account"} bottom={booking.user?.email} />,
+    <>
+      <TwoLines top={booking.user?.name ?? "Deleted account"} bottom={booking.user?.email} />
+      {booking.phone && <Phone number={booking.phone} />}
+    </>,
     <TwoLines top={routeOf(booking.ticket)} bottom={booking.ticket?.vendorName} />,
     seatsOf(booking),
     booking.refund?.amount ? (
