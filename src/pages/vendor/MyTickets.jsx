@@ -25,21 +25,24 @@ const TicketActions = ({ ticket }) => (
     <Button to={`/dashboard/vendor/tickets/${ticket._id}`} variant="quiet" small aria-label={`Edit ${routeOf(ticket)}`}>
       Edit
     </Button>
-    <ActionButton
-      variant="bad"
-      small
-      run={() => deleteTicket(ticket._id)}
-      done="Ticket deleted"
-      refresh={["vendor-tickets", "tickets"]}
-      confirm={{
-        title: "Delete this ticket?",
-        body: `${routeOf(ticket)} goes off sale for good. Bookings already made for it lose their trip details.`,
-        yes: "Delete ticket",
-        no: "Keep it",
-      }}
-    >
-      Delete
-    </ActionButton>
+    {/* People who booked would lose their trip, so the server refuses this too. */}
+    {!ticket.isBooked && (
+      <ActionButton
+        variant="bad"
+        small
+        run={() => deleteTicket(ticket._id)}
+        done="Ticket deleted"
+        refresh={["vendor-tickets", "tickets"]}
+        confirm={{
+          title: "Delete this ticket?",
+          body: `${routeOf(ticket)} goes off sale for good.`,
+          yes: "Delete ticket",
+          no: "Keep it",
+        }}
+      >
+        Delete
+      </ActionButton>
+    )}
   </Actions>
 );
 
@@ -63,7 +66,8 @@ const MyTickets = () => {
   return (
     <>
       <DashboardHeading title="My tickets" action={<AddButton />}>
-        Travellers see a ticket once an admin has approved it.
+        Travellers see a ticket once an admin has approved it. You can&apos;t delete a trip people have booked, but you
+        can edit it to stop selling.
       </DashboardHeading>
       <QueryView query={sales} loading="Loading your tickets">
         {({ tickets, paid }) =>
