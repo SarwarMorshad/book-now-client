@@ -9,12 +9,15 @@ import { money, onDate } from "../../utils/format";
 import { bookingNumber } from "../../utils/trips";
 
 const COLUMNS = [
-  { label: "Trip", width: 34 },
+  { label: "Trip", width: 28 },
   { label: "Booking", width: 16 },
   { label: "Paid on", width: 16 },
-  { label: "Payment number", width: 20 },
-  { label: "Amount", width: 14, num: true },
+  { label: "Payment number", width: 18 },
+  { label: "Paid", width: 10, num: true },
+  { label: "Given back", width: 12, num: true },
 ];
+
+const sumOf = (payments, amountOf) => payments.reduce((sum, payment) => sum + (amountOf(payment) || 0), 0);
 
 const PaymentTable = ({ payments }) => (
   <DataTable
@@ -28,9 +31,17 @@ const PaymentTable = ({ payments }) => (
         onDate(payment.createdAt),
         <span className="break-all">{payment.paymentIntentId}</span>,
         money(payment.amount),
+        payment.refund?.amount ? money(payment.refund.amount) : "",
       ],
     }))}
-    foot={["Total", "", "", "", money(payments.reduce((sum, payment) => sum + (payment.amount || 0), 0))]}
+    foot={[
+      "Total",
+      "",
+      "",
+      "",
+      money(sumOf(payments, (p) => p.amount)),
+      money(sumOf(payments, (p) => p.refund?.amount)),
+    ]}
   />
 );
 

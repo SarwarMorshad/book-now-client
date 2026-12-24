@@ -21,6 +21,7 @@ const BOOKING = {
   paid: ["done", "Paid"],
   expired: ["off", "Time ran out"],
   cancelled: ["off", "Let go"],
+  ticketCancelled: ["off", "Cancelled"],
   refunded: ["off", "Refunded"],
 };
 export const BookingStatus = ({ status }) => {
@@ -32,6 +33,7 @@ const TICKET = {
   pending: ["waiting", "Being checked"],
   approved: ["done", "Approved"],
   rejected: ["off", "Rejected"],
+  cancelled: ["off", "Cancelled"],
 };
 export const TicketStatus = ({ status }) => {
   const [look, label] = TICKET[status] ?? ["waiting", status];

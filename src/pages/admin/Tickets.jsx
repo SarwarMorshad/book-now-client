@@ -24,6 +24,7 @@ const SHOW = [
   ["pending", "Waiting"],
   ["approved", "Approved"],
   ["rejected", "Rejected"],
+  ["cancelled", "Cancelled"],
   ["home", "On the home page"],
 ];
 const is = (status) => (ticket) => ticket.verificationStatus === status;
@@ -31,6 +32,7 @@ const TESTS = {
   pending: is("pending"),
   approved: is("approved"),
   rejected: is("rejected"),
+  cancelled: is("cancelled"),
   home: (ticket) => ticket.isAdvertised,
 };
 const REFRESH = ["admin-tickets", "tickets"];
@@ -80,7 +82,8 @@ const rowFor = (ticket) => ({
     <TicketStatus status={ticket.verificationStatus} />,
     <Actions>
       {TESTS.pending(ticket) && <RejectButton ticket={ticket} />}
-      {TESTS.approved(ticket) ? <HomePageButton ticket={ticket} /> : <ApproveButton ticket={ticket} />}
+      {TESTS.approved(ticket) && <HomePageButton ticket={ticket} />}
+      {(TESTS.pending(ticket) || TESTS.rejected(ticket)) && <ApproveButton ticket={ticket} />}
     </Actions>,
   ],
 });

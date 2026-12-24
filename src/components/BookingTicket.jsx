@@ -1,8 +1,10 @@
 import { clock, useCountdown } from "../hooks/useCountdown";
 import { money } from "../utils/format";
+import { refundText } from "../utils/refunds";
 import { seatsOf } from "../utils/seats";
 import { bookingNumber } from "../utils/trips";
 import Button from "./Button";
+import CancelTicket from "./CancelTicket";
 import Status from "./Status";
 import Ticket from "./Ticket";
 
@@ -11,6 +13,11 @@ const ENDED = {
   expired: ["Time ran out", "You were not charged."],
   cancelled: ["Let go", "You were not charged."],
   refunded: ["Refunded", "Your money was given back."],
+};
+
+const endOf = (booking) => {
+  if (booking.status !== "ticketCancelled") return ENDED[booking.status] ?? ["Not booked", ""];
+  return [booking.cancelledBy === "vendor" ? "Trip cancelled by vendor" : "Cancelled", refundText(booking)];
 };
 
 const Held = ({ booking }) => {
@@ -37,13 +44,16 @@ const Stub = ({ booking }) => {
         <Status look="done" className="text-cream">
           Paid
         </Status>
-        <Button to={`/my-bookings/${booking._id}/ticket`} variant="light">
-          Open ticket
-        </Button>
+        <div className="flex flex-col items-center gap-1">
+          <Button to={`/my-bookings/${booking._id}/ticket`} variant="light">
+            Open ticket
+          </Button>
+          <CancelTicket booking={booking} variant="text" />
+        </div>
       </>
     );
   }
-  const [title, note] = ENDED[booking.status] ?? ["Not booked", ""];
+  const [title, note] = endOf(booking);
   return (
     <>
       <Status look="off">{title}</Status>

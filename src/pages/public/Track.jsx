@@ -12,10 +12,13 @@ import QueryView from "../../components/QueryView";
 import Title from "../../components/Title";
 import { getMyBookings } from "../../services/bookings";
 import { onDate } from "../../utils/format";
+import { refundText } from "../../utils/refunds";
 import { bookingNumber } from "../../utils/trips";
 
 /** What has happened to a booking, and what comes next: [icon, title, note, still to come]. */
-const stepsFor = ({ status, createdAt, updatedAt, paidAt }) => {
+const stepsFor = (booking) => {
+  const { status, createdAt, updatedAt, paidAt, cancelledAt } = booking;
+  const byVendor = booking.cancelledBy === "vendor";
   const chosen = [TbCircleCheck, "Seats chosen", onDate(createdAt)];
   const ENDED = {
     expired: [TbCircleX, "Time to pay ran out", "You were not charged."],
@@ -28,6 +31,18 @@ const stepsFor = ({ status, createdAt, updatedAt, paidAt }) => {
       [TbCircleCheck, "Paid", onDate(paidAt ?? updatedAt)],
       [TbCircleCheck, "Ticket ready", "Open it and show it when you board."],
     ];
+  }
+  if (status === "ticketCancelled") {
+    return [
+      chosen,
+      [TbCircleCheck, "Paid", onDate(paidAt)],
+      [TbCircleX, byVendor ? "Trip cancelled by the vendor" : "Ticket cancelled", onDate(cancelledAt)],
+      [booking.refund?.status === "waiting" ? TbClock : TbCircleCheck, "Refund", refundText(booking)],
+    ];
+  }
+  if (byVendor) {
+    const note = status === "refunded" ? "We gave your money back." : "You were not charged.";
+    return [chosen, [TbCircleX, "Trip cancelled by the vendor", note]];
   }
   if (ENDED[status]) return [chosen, ENDED[status]];
   return [

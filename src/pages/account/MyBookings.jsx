@@ -7,15 +7,17 @@ import AccountLayout from "../../layouts/AccountLayout";
 import { getMyBookings } from "../../services/bookings";
 import { byDeparture, hasLeft } from "../../utils/trips";
 
+const ENDED = "Cancelled and refunded";
+
 /** The first group whose test passes gets the booking. */
 // Seats that were let go or not paid for in time are left out: nothing was bought.
 const GROUPS = [
   ["Waiting for payment", (booking) => booking.status === "held"],
   ["Past trips", (booking) => booking.status === "paid" && hasLeft(booking.ticket)],
   ["Ready to travel", (booking) => booking.status === "paid"],
-  ["Refunded", (booking) => booking.status === "refunded"],
+  [ENDED, (booking) => ["ticketCancelled", "refunded"].includes(booking.status)],
 ];
-const ORDER = ["Waiting for payment", "Ready to travel", "Refunded", "Past trips"];
+const ORDER = ["Waiting for payment", "Ready to travel", ENDED, "Past trips"];
 
 const groupName = (booking) => GROUPS.find(([, test]) => test(booking))?.[0];
 
