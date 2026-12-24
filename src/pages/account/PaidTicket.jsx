@@ -4,9 +4,10 @@ import Button from "../../components/Button";
 import CancelTicket from "../../components/CancelTicket";
 import Notice from "../../components/Notice";
 import QueryView from "../../components/QueryView";
+import TicketQr from "../../components/TicketQr";
 import Title from "../../components/Title";
 import { useBooking } from "../../hooks/useBooking";
-import { longDay, money, onDate } from "../../utils/format";
+import { boardedOn, longDay, money, onDate } from "../../utils/format";
 import { MODES } from "../../utils/modes";
 import { refundText } from "../../utils/refunds";
 import { placesOf } from "../../utils/seats";
@@ -88,6 +89,18 @@ const PaidTicket = () => {
                   </Detail>
                 </dl>
                 <Passengers booking={booking} fallback={user.name} />
+                {booking.ticketCode && (
+                  <div className="flex flex-wrap items-center gap-6 border-t-2 border-dashed border-cream pt-8">
+                    <div className="w-[220px] max-w-full shrink-0">
+                      <TicketQr code={booking.ticketCode} />
+                    </div>
+                    <p className="max-w-[34ch] flex-[1_1_200px] text-xl">
+                      {booking.boardedAt
+                        ? `Used to board on ${boardedOn(booking.boardedAt)}.`
+                        : "Show this code when you board. It works once, for everyone on this ticket, so don't share it."}
+                    </p>
+                  </div>
+                )}
               </article>
               <div className="no-print flex flex-wrap items-center gap-5">
                 <Button onClick={() => window.print()}>Print or save as PDF</Button>

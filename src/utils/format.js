@@ -24,4 +24,11 @@ export const longDay = (value) =>
 /** For moments such as "paid on", in the reader's own time zone. */
 export const onDate = (value) => date(value, { day: "numeric", month: "short", year: "numeric" });
 
+/** "25 Dec at 03:00", in Bangladesh, where people board. */
+export const boardedOn = (value) => {
+  const timeZone = "Asia/Dhaka";
+  const time = new Date(value).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone });
+  return `${date(value, { day: "numeric", month: "short", timeZone })} at ${time}`;
+};
+
 export const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
