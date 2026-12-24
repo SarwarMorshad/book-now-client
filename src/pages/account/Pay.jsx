@@ -5,6 +5,7 @@ import Button from "../../components/Button";
 import Notice from "../../components/Notice";
 import OrderSummary from "../../components/OrderSummary";
 import QueryView from "../../components/QueryView";
+import RefundRules from "../../components/RefundRules";
 import Title from "../../components/Title";
 import { useBooking } from "../../hooks/useBooking";
 import { clock, useCountdown } from "../../hooks/useCountdown";
@@ -19,6 +20,7 @@ const WHY_NOT = {
   paid: "This booking is already paid",
   expired: "Your time to pay ran out",
   cancelled: "You let these seats go",
+  ticketCancelled: "This ticket was cancelled",
   refunded: "This payment was given back",
 };
 
@@ -42,6 +44,10 @@ const Paying = ({ booking }) => {
         <Elements stripe={stripe} options={FONTS}>
           <CardForm booking={booking} timeUp={!left} again={again} />
         </Elements>
+        <section className="flex flex-col gap-3">
+          <h2 className="t-h3">If you cancel later</h2>
+          <RefundRules />
+        </section>
       </div>
       <OrderSummary trip={booking.ticket} booking={booking} />
     </div>
@@ -64,12 +70,22 @@ const Pay = () => {
               />
             );
           }
-          const action = booking?.ticket ? (
+          const byVendor = booking?.cancelledBy === "vendor";
+          const action = byVendor ? (
+            <Button to="/tickets">Find another trip</Button>
+          ) : booking?.ticket ? (
             <Button to={`/tickets/${booking.ticketId}?class=${booking.classKey}`}>Choose seats again</Button>
           ) : (
             <Button to="/my-bookings">Open my bookings</Button>
           );
-          return <Notice title={WHY_NOT[booking?.status] ?? "We can't find this booking"} action={action} />;
+          return (
+            <Notice
+              title={
+                byVendor ? "The vendor cancelled this trip" : (WHY_NOT[booking?.status] ?? "We can't find this booking")
+              }
+              action={action}
+            />
+          );
         }}
       </QueryView>
     </div>
