@@ -269,6 +269,22 @@
   }
 }
 
+/* A lower photo for the ticket pages, so that the trips start higher up. */
+.photo-panel.is-low {
+  min-height: 300px;
+}
+.photo-panel.is-low > img {
+  object-position: 88% 50%;
+}
+@media (min-width: 821px) {
+  .photo-panel.is-low:not(.is-tall) {
+    min-height: clamp(300px, 25vw, 460px);
+  }
+  .photo-panel.is-low:not(.is-tall) > img {
+    object-position: 50% 56%;
+  }
+}
+
 /* Ticket: two notches and a tear line. The stub shows what happens next. */
 .ticket {
   --stub: 340px;

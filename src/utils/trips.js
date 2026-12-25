@@ -1,3 +1,4 @@
+import { count, money } from "./format";
 import { fold } from "./places";
 import { clockIn, momentOf } from "./zones";
 
@@ -8,6 +9,12 @@ export const dayOf = (trip) => String(trip?.departureDate ?? "").slice(0, 10);
 export const departsAt = (trip) => momentOf(dayOf(trip), trip?.departureTime ?? "00:00", trip?.fromZone);
 export const hasLeft = (trip) => !(departsAt(trip) > new Date());
 export const byDeparture = (a, b) => departsAt(a) - departsAt(b);
+
+/** How many trips can still be booked and the lowest price: "9 trips from €14". Empty when there are none. */
+export const offerOf = (trips) => {
+  const prices = trips.filter((trip) => !hasLeft(trip) && trip.quantity > 0).map((trip) => trip.price);
+  return prices.length ? `${count(prices.length, "trip")} from ${money(Math.min(...prices))}` : "";
+};
 
 /** Today's date for the person looking at the page. */
 export const today = () => clockIn(undefined, Date.now()).slice(0, 10);

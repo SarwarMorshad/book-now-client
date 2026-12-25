@@ -10,9 +10,8 @@ import SellBanner from "../../components/SellBanner";
 import Title from "../../components/Title";
 import PosterLayout from "../../layouts/PosterLayout";
 import { getTickets } from "../../services/tickets";
-import { count, money } from "../../utils/format";
 import { MODES } from "../../utils/modes";
-import { byDeparture, hasLeft } from "../../utils/trips";
+import { byDeparture, hasLeft, offerOf } from "../../utils/trips";
 
 /** Trips an admin put on the home page, or the next four to leave when there are none. */
 const tripsForHome = (trips) => {
@@ -33,14 +32,6 @@ const Hero = () => (
   </div>
 );
 
-/** How many trips there are for one way to travel, and the lowest price. */
-const summary = (trips, mode) => {
-  const prices = trips
-    .filter((trip) => trip.transportType === mode && !hasLeft(trip) && trip.quantity > 0)
-    .map((trip) => trip.price);
-  return prices.length ? `${count(prices.length, "trip")} from ${money(Math.min(...prices))}` : "";
-};
-
 const WaysToTravel = ({ trips }) => (
   <ul className="grid grid-cols-2 gap-x-4 gap-y-4 min-[821px]:grid-cols-4">
     {Object.keys(MODES).map((mode) => {
@@ -51,7 +42,9 @@ const WaysToTravel = ({ trips }) => (
             <Icon size={34} strokeWidth={1.5} aria-hidden className="shrink-0 text-copper" />
             <span>
               <span className="t-h2 block !leading-[34px] underline-offset-4 group-hover:underline">{label}</span>
-              <span className="t-small mt-1 block min-h-[21px] text-mute">{summary(trips, mode)}</span>
+              <span className="t-small mt-1 block min-h-[21px] text-mute">
+                {offerOf(trips.filter((trip) => trip.transportType === mode))}
+              </span>
             </span>
           </Link>
         </li>
