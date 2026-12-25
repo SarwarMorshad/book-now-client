@@ -65,7 +65,7 @@ const Login = () => {
       <GoogleButton disabled={isSubmitting} onEnter={onEnter} onFail={onFail} />
       <p>
         New here?{" "}
-        <Link to="/register" className="link">
+        <Link to="/register" state={{ from }} className="link">
           Create an account
         </Link>
       </p>

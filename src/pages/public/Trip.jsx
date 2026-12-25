@@ -53,7 +53,8 @@ const TripDetails = ({ trip }) => {
           <p className="mt-2 text-xl text-mute">{countriesOf(trip)}</p>
           <p className="mt-3 break-words text-xl">{trip.title}</p>
           <p className="mt-1 text-mute">
-            {[MODES[trip.transportType]?.label, trip.serviceNumber].filter(Boolean).join(", ")}
+            {[MODES[trip.transportType]?.label, trip.serviceNumber].filter(Boolean).join(" ")}, sold by{" "}
+            {trip.vendorName}
           </p>
         </div>
         <dl className="my-2 flex flex-wrap gap-x-12 gap-y-6 border-y-[3px] border-forest py-6">
@@ -108,10 +109,6 @@ const TripDetails = ({ trip }) => {
             </ul>
           </>
         )}
-        <h2 className="t-h3">Sold by {trip.vendorName}</h2>
-        <p className="max-w-[60ch] text-mute">
-          Choose your seats, enter who is travelling and pay by card. We hold your seats for 15 minutes while you pay.
-        </p>
         <Photo trip={trip} />
       </div>
       <section

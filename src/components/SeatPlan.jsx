@@ -26,7 +26,7 @@ const Place = ({ name, item, isTaken, isYours, onClick }) => (
     aria-pressed={isYours}
     aria-label={`${item === "cabin" ? "Cabin" : "Seat"} ${name}${isTaken ? ", taken" : ""}`}
     onClick={onClick}
-    className={`h-11 w-full border-2 text-base font-semibold max-[420px]:h-10 max-[420px]:text-sm ${
+    className={`h-11 w-full scroll-mb-36 border-2 text-base font-semibold max-[420px]:h-10 max-[420px]:text-sm ${
       item === "cabin" ? "rounded-md" : "rounded-[4px_4px_10px_10px]"
     } ${isTaken ? TAKEN : isYours ? YOURS : FREE}`}
   >
