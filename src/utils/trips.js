@@ -33,6 +33,8 @@ export const journeyOf = ({ durationMinutes } = {}) => {
 };
 export const byDeparture = (a, b) => departsAt(a) - departsAt(b);
 export const dayOf = isoDay;
+/** Today's date where the trips leave: "2026-12-25". */
+export const today = () => new Date(Date.now() + BANGLADESH).toISOString().slice(0, 10);
 
 export const routeOf = (trip) => (trip ? `${trip.fromLocation} to ${trip.toLocation}` : "Trip no longer listed");
 

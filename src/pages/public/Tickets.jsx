@@ -10,7 +10,7 @@ import SearchForm from "../../components/SearchForm";
 import Title from "../../components/Title";
 import { getTickets } from "../../services/tickets";
 import { MODES } from "../../utils/modes";
-import { byDeparture, cityMatches, hasLeft } from "../../utils/trips";
+import { byDeparture, cityMatches, dayOf, hasLeft } from "../../utils/trips";
 
 const PER_PAGE = 10;
 const SORTS = {
@@ -41,7 +41,7 @@ const NothingComing = ({ searching, gone }) => (
       title={searching ? "No trips match your search" : "No trips on sale right now"}
       action={searching && <Button to="/tickets">Show every trip</Button>}
     >
-      {searching ? "Try another city or another way to travel." : "Vendors add new trips often. Look again soon."}
+      {searching ? "Try another day, city or way to travel." : "Vendors add new trips often. Look again soon."}
     </Notice>
     {gone.length > 0 && (
       <section className="flex flex-col gap-4">
@@ -57,6 +57,7 @@ const Tickets = () => {
   const tickets = useQuery({ queryKey: ["tickets"], queryFn: getTickets });
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";
+  const on = params.get("on") ?? "";
   const by = params.get("by") ?? "";
   const inClass = params.get("class") ?? "";
   const sort = Object.hasOwn(SORTS, params.get("sort")) ? params.get("sort") : "soonest";
@@ -86,6 +87,7 @@ const Tickets = () => {
       (trip) =>
         cityMatches(trip.fromLocation, from) &&
         cityMatches(trip.toLocation, to) &&
+        (!on || dayOf(trip) === on) &&
         (!by || trip.transportType === by) &&
         (!inClass || trip.classes.some(({ name, free }) => name === inClass && free)),
     );
@@ -93,7 +95,7 @@ const Tickets = () => {
     if (!coming.length) {
       return (
         <NothingComing
-          searching={Boolean(from || to || by || inClass)}
+          searching={Boolean(from || to || on || by || inClass)}
           gone={found.sort((a, b) => byDeparture(b, a))}
         />
       );
@@ -113,7 +115,7 @@ const Tickets = () => {
       <Title>{title}</Title>
       <h1 className="t-h1 break-words">{title}</h1>
       <div className="rounded-panel border-[1.5px] border-edge">
-        <SearchForm key={`${from}|${to}|${by}`} from={from} to={to} by={by} />
+        <SearchForm key={`${from}|${to}|${on}|${by}`} from={from} to={to} on={on} by={by} />
       </div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div role="group" aria-label="Transport" className="flex flex-wrap gap-2">
