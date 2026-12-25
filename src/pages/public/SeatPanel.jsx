@@ -16,8 +16,6 @@ const MOST_SEATS = 10;
 /** Goes on to the passenger form. The choice goes along in the address, so it survives logging in. */
 const ContinueButton = ({ trip, plan, seats }) => {
   const { user, loading } = useAuth();
-  if (!seats.length) return null;
-
   const pathname = `/tickets/${trip._id}/book`;
   const search = `?${new URLSearchParams({ class: plan.key, seats: seats.join(",") })}`;
   if (!user && !loading) {
@@ -36,20 +34,38 @@ const ContinueButton = ({ trip, plan, seats }) => {
 
 /** What is chosen so far. It stays at the bottom of the screen while people look through the seats. */
 const Choice = ({ trip, plan, seats }) => (
-  <div className="on-dark sticky bottom-0 z-10 -mx-7 -mb-7 flex min-h-[92px] items-center justify-between gap-4 rounded-b-panel bg-forest px-7 py-4 text-cream max-[420px]:-mx-4 max-[420px]:-mb-4 max-[420px]:px-4">
-    <div aria-live="polite" className="min-w-0">
-      {seats.length ? (
-        <>
-          <p className="font-semibold leading-tight">{placesOf({ selectedSeats: seats, item: plan.item })}</p>
-          <p className="t-time mt-1.5">{money(seats.length * plan.price)}</p>
-        </>
-      ) : (
-        <p className="font-semibold">
-          Choose your {plan.item}s, {money(plan.price)} each
-        </p>
-      )}
-    </div>
-    <ContinueButton trip={trip} plan={plan} seats={seats} />
+  <div className="on-dark sticky bottom-0 z-10 -mx-7 -mb-7 rounded-b-panel bg-forest px-7 py-4 text-cream max-[420px]:-mx-4 max-[420px]:-mb-4 max-[420px]:px-4">
+    <p aria-live="polite" className="sr-only">
+      {seats.length > 0 &&
+        `${placesOf({ selectedSeats: seats, item: plan.item })}, ${money(seats.length * plan.price)}`}
+    </p>
+    {seats.length ? (
+      <>
+        <div aria-hidden className="flex items-start justify-between gap-5">
+          <span className="shrink-0 leading-[30px]">{count(seats.length, plan.item)}</span>
+          <span className="flex flex-wrap justify-end gap-1.5">
+            {seats.map((name) => (
+              <span
+                key={name}
+                className="min-w-[38px] rounded bg-sand px-1.5 text-center text-[15px] font-semibold leading-[30px] text-forest"
+              >
+                {name}
+              </span>
+            ))}
+          </span>
+        </div>
+        <div className="mt-3.5 flex items-center justify-between gap-4 border-t-2 border-dashed border-edge pt-3.5">
+          <p aria-hidden className="flex flex-wrap items-baseline gap-x-2.5">
+            Total <span className="t-time">{money(seats.length * plan.price)}</span>
+          </p>
+          <ContinueButton trip={trip} plan={plan} seats={seats} />
+        </div>
+      </>
+    ) : (
+      <p className="py-2 font-semibold">
+        Choose your {plan.item}s, {money(plan.price)} each
+      </p>
+    )}
   </div>
 );
 
