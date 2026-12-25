@@ -25,6 +25,12 @@ const GROUPS = [
   ],
 ];
 
+const LEGAL = [
+  ["/terms", "Terms"],
+  ["/privacy", "Privacy"],
+  ["/refunds", "Refunds"],
+];
+
 /** The line where a ticket tears, with a round notch at each end and every way to travel along it. */
 const Route = () => (
   <div aria-hidden className="footer-tear">
@@ -76,6 +82,13 @@ const Footer = () => (
     <Route />
     <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-1 pb-5 pt-4">
       <p className="t-small">© {new Date().getFullYear()} Book Now. Card payments by Stripe.</p>
+      <nav aria-label="Legal" className="flex flex-wrap gap-x-6">
+        {LEGAL.map(([to, label]) => (
+          <Link key={to} to={to} className="inline-block py-2.5 underline-offset-4 hover:underline">
+            {label}
+          </Link>
+        ))}
+      </nav>
       <button
         type="button"
         onClick={toTop}

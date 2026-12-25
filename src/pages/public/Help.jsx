@@ -1,12 +1,11 @@
+import { Link } from "react-router-dom";
 import Band from "../../components/Band";
 import Button from "../../components/Button";
 import { Field, TextArea } from "../../components/Form";
 import RefundRules from "../../components/RefundRules";
 import Steps from "../../components/Steps";
 import Title from "../../components/Title";
-
-// Set VITE_SUPPORT_EMAIL to show the message form.
-const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL;
+import { SUPPORT_EMAIL } from "../../utils/business";
 
 const STEPS = [
   ["Choose your seats", "Pick a trip, a class and your seats, then enter who is travelling."],
@@ -83,6 +82,11 @@ const Help = () => (
             Cancelling and refunds
           </h2>
           <RefundRules />
+          <p className="mt-4">
+            <Link to="/refunds" className="link">
+              Everything about refunds
+            </Link>
+          </p>
         </div>
         <h2 className="t-h2 mb-6">Common questions</h2>
         {QUESTIONS.map(([question, answer]) => (
