@@ -350,6 +350,9 @@
 }
 
 /* Tables */
+.table-room {
+  container-type: inline-size;
+}
 .table {
   @apply w-full min-w-[820px] border-separate overflow-clip rounded-panel bg-panel text-left;
   border-spacing: 0;
@@ -372,6 +375,62 @@
 }
 .table .num {
   @apply text-right tabular-nums;
+}
+
+/* Without room for every column, each row is a card: the first cell on top, then a label with each value. */
+@container (max-width: 819px) {
+  /* Two classes, because Tailwind has its own `table` that sets the display. */
+  .table-room .table {
+    @apply block min-w-0 bg-transparent;
+  }
+  .table thead {
+    @apply sr-only;
+  }
+  .table tbody,
+  .table tfoot {
+    @apply flex flex-col gap-3;
+  }
+  .table tfoot {
+    @apply mt-3;
+  }
+  .table tr {
+    @apply grid gap-x-8 gap-y-2.5 rounded-panel bg-panel p-[18px];
+  }
+  .table tbody > tr > *,
+  .table tfoot td {
+    @apply grid grid-cols-[88px_minmax(0,1fr)] items-start gap-x-3 border-0 p-0 text-left;
+  }
+  .table td::before {
+    @apply text-[15px] font-normal text-mute;
+    line-height: inherit;
+    content: attr(data-label);
+  }
+  .table tbody > tr > :first-child,
+  .table tfoot td:first-child {
+    @apply col-span-full block border-b border-line pb-2.5 text-lg;
+  }
+  .table tr > :first-child::before,
+  .table td:not([data-label])::before {
+    content: none;
+  }
+  .table td:not([data-label]) {
+    @apply col-span-full block pt-1;
+  }
+  .table td:empty,
+  .table td:has(.row-actions:empty) {
+    @apply hidden;
+  }
+  .table .num {
+    @apply text-left;
+  }
+  .table .row-actions {
+    @apply justify-start;
+  }
+}
+@container (min-width: 560px) and (max-width: 819px) {
+  .table tr {
+    @apply grid-cols-2;
+  }
 }
 
 .dialog {
