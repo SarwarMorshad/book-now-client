@@ -1,6 +1,7 @@
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
 import { TbClock } from "react-icons/tb";
+import cardFont from "@fontsource/titillium-web/files/titillium-web-latin-400-normal.woff2?inline";
 import Button from "../../components/Button";
 import Notice from "../../components/Notice";
 import OrderSummary from "../../components/OrderSummary";
@@ -13,9 +14,8 @@ import { isTripCancelled } from "../../utils/refunds";
 import CardForm from "./CardForm";
 
 const stripe = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
-const FONTS = {
-  fonts: [{ cssSrc: "https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600&display=swap" }],
-};
+// The card fields live in Stripe's own frame, so we hand it the font itself.
+const FONTS = { fonts: [{ family: "Titillium Web", src: `url(${cardFont})`, weight: "400" }] };
 
 const WHY_NOT = {
   paid: "This booking is already paid",
