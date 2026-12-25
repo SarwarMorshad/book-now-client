@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../auth/AuthContext";
 import Button from "../../components/Button";
@@ -16,31 +16,42 @@ const MOST_SEATS = 10;
 /** Goes on to the passenger form. The choice goes along in the address, so it survives logging in. */
 const ContinueButton = ({ trip, plan, seats }) => {
   const { user, loading } = useAuth();
-  const search = `?${new URLSearchParams({ class: plan.key, seats: seats.join(",") })}`;
-  const next = `/tickets/${trip._id}/book${search}`;
+  if (!seats.length) return null;
 
+  const pathname = `/tickets/${trip._id}/book`;
+  const search = `?${new URLSearchParams({ class: plan.key, seats: seats.join(",") })}`;
   if (!user && !loading) {
-    // Without seats, logging in comes back here to choose them.
-    const from = seats.length
-      ? { pathname: `/tickets/${trip._id}/book`, search }
-      : { pathname: `/tickets/${trip._id}` };
     return (
-      <div className="flex flex-col gap-3">
-        <Button to="/login" state={{ from }}>
-          Log in to continue
-        </Button>
-        <p className="t-small">
-          New here?{" "}
-          <Link to="/register" state={{ from }} className="link">
-            Create an account
-          </Link>
-        </p>
-      </div>
+      <Button to="/login" state={{ from: { pathname, search } }} variant="light">
+        Log in to continue
+      </Button>
     );
   }
-  if (!seats.length) return <Button disabled>Continue</Button>;
-  return <Button to={next}>Continue with {count(seats.length, plan.item)}</Button>;
+  return (
+    <Button to={pathname + search} variant="light" aria-label={`Continue with ${count(seats.length, plan.item)}`}>
+      Continue
+    </Button>
+  );
 };
+
+/** What is chosen so far. It stays at the bottom of the screen while people look through the seats. */
+const Choice = ({ trip, plan, seats }) => (
+  <div className="on-dark sticky bottom-0 z-10 -mx-7 -mb-7 flex min-h-[92px] items-center justify-between gap-4 rounded-b-panel bg-forest px-7 py-4 text-cream max-[420px]:-mx-4 max-[420px]:-mb-4 max-[420px]:px-4">
+    <div aria-live="polite" className="min-w-0">
+      {seats.length ? (
+        <>
+          <p className="font-semibold leading-tight">{placesOf({ selectedSeats: seats, item: plan.item })}</p>
+          <p className="t-time mt-1.5">{money(seats.length * plan.price)}</p>
+        </>
+      ) : (
+        <p className="font-semibold">
+          Choose your {plan.item}s, {money(plan.price)} each
+        </p>
+      )}
+    </div>
+    <ContinueButton trip={trip} plan={plan} seats={seats} />
+  </div>
+);
 
 const Chooser = ({ trip, classes, taken }) => {
   const [params] = useSearchParams();
@@ -74,18 +85,7 @@ const Chooser = ({ trip, classes, taken }) => {
         max={MOST_SEATS}
         onChange={setChosen}
       />
-      <div aria-live="polite">
-        <p className="font-semibold">
-          {seats.length ? placesOf({ selectedSeats: seats, item: plan.item }) : `No ${plan.item}s chosen`}
-        </p>
-        <p className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4">
-          <span className="t-time">{money(seats.length * plan.price)}</span>
-          <span className="t-small text-mute">
-            {plan.name}, {money(plan.price)} each
-          </span>
-        </p>
-      </div>
-      <ContinueButton trip={trip} plan={plan} seats={seats} />
+      <Choice trip={trip} plan={plan} seats={seats} />
     </>
   );
 };
