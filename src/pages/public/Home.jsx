@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import hero from "../../assets/art/hero.jpg";
 import Button from "../../components/Button";
+import HeroPhotos from "../../components/HeroPhotos";
 import Notice from "../../components/Notice";
 import QueryView from "../../components/QueryView";
 import SaleTicket from "../../components/SaleTicket";
@@ -22,14 +22,14 @@ const tripsForHome = (trips) => {
 };
 
 const Hero = () => (
-  <div className="hero">
-    <div className="wrap relative z-[1] pt-7 min-[821px]:pb-24 min-[821px]:pt-10">
+  <div className="hero on-dark">
+    <HeroPhotos />
+    <div className="wrap relative z-[1] pt-8 min-[821px]:my-auto min-[821px]:pb-24 min-[821px]:pt-10">
       <h1 className="hero-title max-w-[4em]">Skip the counter</h1>
       <p className="mt-4 max-w-[32ch] text-xl font-semibold leading-[1.35]">
         Choose your seat now. Pay by card and your ticket is ready at once.
       </p>
     </div>
-    <img src={hero} alt="" fetchPriority="high" className="hero-art" />
   </div>
 );
 
