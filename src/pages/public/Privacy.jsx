@@ -58,7 +58,7 @@ const SECTIONS = [
       <Facts
         items={[
           ["Stripe", "Takes card payments and sends refunds."],
-          ["Google", "Firebase looks after logins. Google Fonts delivers the lettering this website uses."],
+          ["Google", "Firebase looks after logins."],
           ["MongoDB Atlas", "Holds our database, in Frankfurt, Germany."],
           ["Vercel", "Runs our server, in Frankfurt, Germany."],
           ["Netlify", "Delivers the website to your browser."],
