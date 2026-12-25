@@ -1,13 +1,14 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { MODES } from "../utils/modes";
-import { regionOf, suggest } from "../utils/places";
+import { cityName, regionOf, suggest } from "../utils/places";
+import { Wrapper } from "./Form";
 
 /** Where people get on, with the icon of each way to travel. */
 const stopsOf = ({ trains, buses, ferries, airports }) =>
   [
     [MODES.train, trains],
     [MODES.bus, buses],
-    [MODES.launch, ferries],
+    [MODES.ferry, ferries],
     [MODES.plane, airports?.map(([code]) => code)],
   ].filter(([, stops]) => stops);
 
@@ -31,7 +32,7 @@ const Place = ({ place }) => (
 );
 
 /** A text box that suggests cities. Any text may stay in it, so a search still works while the list is loading. */
-const PlaceField = ({ label, name, value, places, onChange, className = "" }) => {
+const PlaceField = ({ ref, label, name, value, places, onChange, hint, error, className }) => {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -51,6 +52,11 @@ const PlaceField = ({ label, name, value, places, onChange, className = "" }) =>
     setOpen(true);
   };
   const close = () => setOpen(false);
+  const leave = () => {
+    close();
+    const known = cityName(places, value);
+    if (known !== value) onChange(known);
+  };
   const choose = (place) => {
     onChange(place.name);
     close();
@@ -73,76 +79,78 @@ const PlaceField = ({ label, name, value, places, onChange, className = "" }) =>
   };
 
   return (
-    <div className={`relative flex min-w-0 flex-col gap-2 ${className}`}>
-      <label htmlFor={id} className="text-base font-semibold leading-tight">
-        {label}
-      </label>
-      <input
-        id={id}
-        name={name}
-        value={value}
-        className="control"
-        placeholder="City or airport"
-        role="combobox"
-        aria-expanded={shown}
-        aria-controls={`${id}-list`}
-        aria-autocomplete="list"
-        aria-activedescendant={shown && found[active] ? `${id}-${active}` : undefined}
-        autoComplete="off"
-        autoCorrect="off"
-        spellCheck={false}
-        onFocus={(event) => {
-          event.target.select();
-          show();
-        }}
-        onClick={() => !open && show()}
-        onBlur={close}
-        onKeyDown={onKeyDown}
-        onChange={(event) => {
-          onChange(event.target.value);
-          setTyping(true);
-          setActive(-1);
-          setOpen(true);
-        }}
-      />
-      {shown && (
-        // Keeps the box selected while someone presses on the list or scrolls it.
-        <div
-          className="absolute left-0 top-full z-20 mt-1.5 w-full min-w-[min(400px,calc(100vw-64px))] overflow-hidden rounded-control border-2 border-forest bg-cream"
-          onMouseDown={(event) => event.preventDefault()}
-        >
-          {!typing && <p className="t-small px-4 pt-3 font-semibold text-mute">Popular cities</p>}
-          {found.length ? (
-            <ul
-              ref={list}
-              id={`${id}-list`}
-              role="listbox"
-              aria-label={label}
-              className="max-h-[min(380px,50vh)] overflow-y-auto py-1.5"
-            >
-              {found.map((place, at) => (
-                <li
-                  key={place.name}
-                  id={`${id}-${at}`}
-                  data-at={at}
-                  role="option"
-                  aria-selected={at === active}
-                  className={`flex cursor-pointer flex-col px-4 py-2.5 hover:bg-panel ${at === active ? "bg-panel" : ""}`}
-                  onClick={() => choose(place)}
-                >
-                  <Place place={place} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="px-4 py-3">We don&apos;t know this city. Check the spelling, or try a larger one nearby.</p>
-          )}
-        </div>
-      )}
-      <span role="status" className="sr-only">
-        {shown && typing && (found.length ? `${found.length} cities found` : "No city found")}
-      </span>
-    </div>
+    <Wrapper {...{ id, label, hint, error, className }}>
+      <div className="relative">
+        <input
+          ref={ref}
+          id={id}
+          name={name}
+          value={value}
+          className="control"
+          placeholder="City or airport"
+          role="combobox"
+          aria-expanded={shown}
+          aria-controls={`${id}-list`}
+          aria-autocomplete="list"
+          aria-describedby={hint || error ? `${id}-note` : undefined}
+          aria-invalid={error ? true : undefined}
+          aria-activedescendant={shown && found[active] ? `${id}-${active}` : undefined}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          onFocus={(event) => {
+            event.target.select();
+            show();
+          }}
+          onClick={() => !open && show()}
+          onBlur={leave}
+          onKeyDown={onKeyDown}
+          onChange={(event) => {
+            onChange(event.target.value);
+            setTyping(true);
+            setActive(-1);
+            setOpen(true);
+          }}
+        />
+        {shown && (
+          // Keeps the box selected while someone presses on the list or scrolls it.
+          <div
+            className="absolute left-0 top-full z-20 mt-1.5 w-full min-w-[min(400px,calc(100vw-64px))] overflow-hidden rounded-control border-2 border-forest bg-cream"
+            onMouseDown={(event) => event.preventDefault()}
+          >
+            {!typing && <p className="t-small px-4 pt-3 font-semibold text-mute">Popular cities</p>}
+            {found.length ? (
+              <ul
+                ref={list}
+                id={`${id}-list`}
+                role="listbox"
+                aria-label={label}
+                className="max-h-[min(380px,50vh)] overflow-y-auto py-1.5"
+              >
+                {found.map((place, at) => (
+                  <li
+                    key={place.name}
+                    id={`${id}-${at}`}
+                    data-at={at}
+                    role="option"
+                    aria-selected={at === active}
+                    className={`flex cursor-pointer flex-col px-4 py-2.5 hover:bg-panel ${at === active ? "bg-panel" : ""}`}
+                    onClick={() => choose(place)}
+                  >
+                    <Place place={place} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-4 py-3">We don&apos;t know this city. Check the spelling, or try a larger one nearby.</p>
+            )}
+          </div>
+        )}
+        <span role="status" className="sr-only">
+          {shown && typing && (found.length ? `${found.length} cities found` : "No city found")}
+        </span>
+      </div>
+    </Wrapper>
   );
 };
 

@@ -28,7 +28,10 @@ const VERDICT = {
     "This ticket is good",
     `Check the names${passengers?.some(({ passport }) => passport) ? " and passports" : ""}, then let them board.`,
   ],
-  used: ({ boardedAt }) => ["Already used", `Someone boarded with this ticket on ${boardedOn(boardedAt)}.`],
+  used: ({ boardedAt, ticket }) => [
+    "Already used",
+    `Someone boarded with this ticket on ${boardedOn(boardedAt, ticket.fromZone)}.`,
+  ],
   cancelled: () => ["Cancelled", "The money was given back. This ticket can't be used."],
   unpaid: () => ["Not paid", "There is no ticket for this booking."],
   early: () => ["Too early", "Tickets can be used from 12 hours before the trip leaves. Check the date."],

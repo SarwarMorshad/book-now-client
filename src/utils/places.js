@@ -3,8 +3,13 @@ const UMLAUTS = { ä: "ae", ö: "oe", ü: "ue" };
 const swap = (text, letters) => text.replace(/[^\0-\x7f]/g, (letter) => letters[letter] ?? letter);
 
 /** "Málaga" and "malaga" are the same to someone who types. */
-const fold = (text) =>
-  swap(text.trim().toLowerCase(), LETTERS)
+export const fold = (text) =>
+  swap(
+    String(text ?? "")
+      .trim()
+      .toLowerCase(),
+    LETTERS,
+  )
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
@@ -54,11 +59,26 @@ export const suggest = (places, text, most = 8) => {
     .map(([place]) => place);
 };
 
-/** The name we use for a city written in any known way, or the text itself: "Muenchen" is "Munich". */
-export const cityName = (places, text) => {
+/** The city written in any known way: "Munich", "Muenchen" or "MUC". */
+export const findPlace = (places, text) => {
   const typed = fold(text);
-  return places.find((place) => wordsOf(place).names.includes(typed))?.name ?? text.trim();
+  return (
+    places.find((place) => wordsOf(place).names.includes(typed)) ??
+    places.find((place) => wordsOf(place).codes.includes(typed))
+  );
 };
+
+/** The name we use for a city, or the text itself when we don't know it. */
+export const cityName = (places, text) => findPlace(places, text)?.name ?? text.trim();
+
+/** Where people can board in a city, for one way to travel. */
+export const stopsIn = (place, mode) =>
+  ({
+    bus: place?.buses,
+    train: place?.trains,
+    ferry: place?.ferries,
+    plane: place?.airports?.map(([, name]) => name),
+  })[mode] ?? [];
 
 /** "Bavaria, Germany" */
 export const regionOf = ({ state, country }) => [state, country].filter(Boolean).join(", ");

@@ -1,6 +1,6 @@
 # Book Now
 
-A ticket website for buses, trains, launches and planes in Bangladesh. Choose your seat, pay by card, and the ticket is ready at once.
+A ticket website for buses, trains, ferries and planes across Europe. Choose your seat, pay by card, and the ticket is ready at once.
 
 **[Open the website](https://booknowbyshovon.netlify.app)** · [Server code](https://github.com/SarwarMorshad/book-now-server)
 
@@ -19,7 +19,7 @@ This is a personal project, not a real shop. The trips are examples and payments
 **Travellers**
 
 - Search trips, or look at the timetable.
-- Pick up to 10 seats on a map: bus seats, train compartments, launch cabins or chairs, and plane rows.
+- Pick up to 10 seats on a map: bus seats, train coaches, ferry cabins, and plane rows.
 - Pay by card within 15 minutes, while the seats are held.
 - Get a ticket with a QR code, to print or keep on a phone.
 - Cancel a ticket. The refund depends on how early it is.
@@ -92,7 +92,8 @@ Colours, fonts and corner sizes are in `tailwind.config.js`. Shared styles such 
 
 ## Good to know
 
-- Prices are in US dollars, and departure times are Bangladesh time.
+- Prices are in euros. Every time is the local time of its city, so a trip stores the time zones of both its cities (`src/utils/zones.js`).
+- Vendors and travellers choose from one list of cities, which the server keeps.
 - The server decides prices, free seats and refunds. The refund rules are also written out in `src/utils/refunds.js`, so change both together.
 - `netlify.toml` lists every outside service a page may use. Add a new one there, or browsers block it.
 

@@ -197,7 +197,7 @@
   margin-top: -48px;
 }
 @media (max-width: 600px) {
-  /* Closer in, so the launch is still easy to see */
+  /* Closer in, so the ship is still easy to see */
   .hero-art {
     width: 160%;
     height: 220px;

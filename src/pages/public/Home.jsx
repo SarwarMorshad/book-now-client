@@ -105,7 +105,7 @@ const Home = () => {
           </QueryView>
         </section>
 
-        <SellBanner title="Fill your empty seats" text="Sell tickets for your bus, train, launch or plane here.">
+        <SellBanner title="Fill your empty seats" text="Sell tickets for your bus, train, ferry or plane here.">
           <Button to="/sell" variant="light">
             See how selling works
           </Button>

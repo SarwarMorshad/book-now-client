@@ -10,7 +10,7 @@ import SearchForm from "../../components/SearchForm";
 import Title from "../../components/Title";
 import { getTickets } from "../../services/tickets";
 import { MODES } from "../../utils/modes";
-import { byDeparture, cityMatches, dayOf, hasLeft } from "../../utils/trips";
+import { byDeparture, dayOf, hasLeft, placeMatches } from "../../utils/trips";
 
 const PER_PAGE = 10;
 const SORTS = {
@@ -85,8 +85,8 @@ const Tickets = () => {
   const results = (trips) => {
     const found = trips.filter(
       (trip) =>
-        cityMatches(trip.fromLocation, from) &&
-        cityMatches(trip.toLocation, to) &&
+        placeMatches(trip.fromLocation, trip.fromCountry, from) &&
+        placeMatches(trip.toLocation, trip.toCountry, to) &&
         (!on || dayOf(trip) === on) &&
         (!by || trip.transportType === by) &&
         (!inClass || trip.classes.some(({ name, free }) => name === inClass && free)),

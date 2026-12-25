@@ -8,7 +8,7 @@ const TAKEN = "cursor-not-allowed border-sunk bg-sunk text-mute line-through";
 const HULLS = {
   bus: "rounded-[32px_32px_14px_14px]",
   train: "rounded-[14px]",
-  launch: "rounded-[50%_50%_14px_14px/72px_72px_14px_14px] pt-12",
+  ferry: "rounded-[50%_50%_14px_14px/72px_72px_14px_14px] pt-12",
   plane: "rounded-[50%_50%_14px_14px/110px_110px_14px_14px] pt-20",
 };
 
