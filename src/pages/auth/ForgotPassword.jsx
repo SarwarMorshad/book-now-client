@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import art from "../../assets/art/reset.jpg";
+import art from "../../assets/art/reset.webp";
 import { useAuth } from "../../auth/AuthContext";
 import { authErrorText } from "../../auth/authErrors";
 import Button from "../../components/Button";

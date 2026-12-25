@@ -18,8 +18,8 @@ export default {
         bad: "#8a3d10",
       },
       fontFamily: {
-        display: ["'Faculty Glyphic'", "'Hind Siliguri'", "sans-serif"],
-        sans: ["'Titillium Web'", "'Hind Siliguri'", "sans-serif"],
+        display: ["'Faculty Glyphic'", "sans-serif"],
+        sans: ["'Titillium Web'", "sans-serif"],
       },
       borderRadius: { control: "8px", panel: "14px" },
     },

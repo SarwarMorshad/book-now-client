@@ -16,7 +16,7 @@ const SECTIONS = [
     "What Book Now does",
     <>
       <p>
-        Book Now is a website where vendors sell bus, train, launch and plane tickets
+        Book Now is a website where vendors sell bus, train, ferry and plane tickets
         {BUSINESS_NAME && `. It is run by ${BUSINESS_NAME}`}. We show the trips, take the payment and give you the
         ticket.
       </p>
@@ -42,8 +42,8 @@ const SECTIONS = [
       items={[
         "We hold your seats for 15 minutes, or until the trip leaves if that is sooner. If you don't pay in time, they go back on sale.",
         "The seats are yours once your payment has gone through. That is when the ticket contract begins.",
-        "You see the full price before you pay. Prices are in US dollars, and we add no fees.",
-        "Enter each passenger's name as it is on their ID. Flights abroad also need passport numbers.",
+        "You see the full price before you pay. Prices are in euros, and we add no fees.",
+        "Enter each passenger's name as it is on their ID. Flights through passport control also need passport numbers.",
       ]}
     />,
   ],

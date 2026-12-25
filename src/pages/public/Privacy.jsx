@@ -19,7 +19,7 @@ const SECTIONS = [
           ["Your bookings", "The trip, seats, passenger names, phone number and boarding point."],
           [
             "Passport numbers",
-            "Only for flights abroad. We lock them with encryption and delete them on their own, as described below.",
+            "Only for flights through passport control, such as Berlin to London. We lock them with encryption and delete them on their own, as described below.",
           ],
           ["Payments", "The amount, the date, Stripe's number for the payment, and any refund."],
         ]}
@@ -45,7 +45,7 @@ const SECTIONS = [
     <>
       <Points
         items={[
-          "The vendor of your trip sees your name, email address and phone number, and the passengers. When they check your ticket for a flight abroad, they also see the passport numbers.",
+          "The vendor of your trip sees your name, email address and phone number, and the passengers. When they check your ticket for such a flight, they also see the passport numbers.",
           "Our admins see accounts and bookings, but never passport numbers.",
         ]}
       />

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import art from "../../assets/art/register.jpg";
+import art from "../../assets/art/register.webp";
 import { homeFor, useAuth } from "../../auth/AuthContext";
 import GoogleButton from "../../auth/GoogleButton";
 import NewPassword from "../../auth/NewPassword";

@@ -1,7 +1,8 @@
 import { useId, useState } from "react";
 import { TbAlertCircle } from "react-icons/tb";
 
-const Wrapper = ({ id, label, hint, error, className = "", children }) => (
+/** A label above a control, and a hint or an error below it. */
+export const Wrapper = ({ id, label, hint, error, className = "", children }) => (
   <div className={`flex min-w-0 flex-col gap-2 ${className}`}>
     <label htmlFor={id} className="text-base font-semibold leading-tight">
       {label}

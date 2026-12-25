@@ -96,7 +96,7 @@ const PaidTicket = () => {
                     </div>
                     <p className="max-w-[34ch] flex-[1_1_200px] text-xl">
                       {booking.boardedAt
-                        ? `Used to board on ${boardedOn(booking.boardedAt)}.`
+                        ? `Used to board on ${boardedOn(booking.boardedAt, trip?.fromZone)}.`
                         : "Show this code when you board. It works once, for everyone on this ticket, so don't share it."}
                     </p>
                   </div>

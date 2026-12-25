@@ -29,7 +29,7 @@ export const checkPassword = (password, person) =>
 export const passwordProblem = (password, person) =>
   checkPassword(password, person).find(({ met }) => !met)?.problem ?? true;
 
-const COMMON = /password|passwd|qwerty|asdfgh|zxcvbn|welcome|letmein|admin|login|iloveyou|bangladesh|dhaka|booknow/g;
+const COMMON = /password|passwd|qwerty|asdfgh|zxcvbn|welcome|letmein|admin|login|iloveyou|booknow/g;
 const LOOKALIKES = { "@": "a", 4: "a", 3: "e", 1: "i", "!": "i", 0: "o", $: "s", 5: "s", 7: "t" };
 
 /** How many characters are hard to guess: common words, runs like 1234 and repeats like aaa count as one. */
