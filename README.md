@@ -1,36 +1,77 @@
-# Book Now client
+# Book Now
 
-The website for Book Now, where people request and pay for bus, train, launch and plane tickets from vendors in Bangladesh. It talks to the Book Now server through its API.
+A ticket website for buses, trains, launches and planes in Bangladesh. Choose your seat, pay by card, and the ticket is ready at once.
 
-## How it works
+**[Open the website](https://booknowbyshovon.netlify.app)** · [Server code](https://github.com/SarwarMorshad/book-now-server)
 
-- **Travellers** find a trip, request seats, and pay after the vendor accepts. A paid booking becomes a ticket they can print or save as a PDF.
-- **Vendors** add tickets, answer requests and see their sales.
-- **Admins** check tickets before they go on sale, choose what the home page shows, and manage people and bookings.
+![The home page, with a search for trips](docs/home.jpg)
 
-Everyone signs up as a traveller. An admin turns on selling.
+This is a personal project, not a real shop. The trips are examples and payments use Stripe's test mode, so no real money moves. If you try it, use made-up passenger details.
 
-## Run it
+## What it does
 
-You need Node.js 24.
+| Choose your seats                                       | Get your ticket                                                             |
+| ------------------------------------------------------- | --------------------------------------------------------------------------- |
+| ![A bus seat map with two seats chosen](docs/seats.jpg) | ![A paid ticket with a QR code](docs/ticket.jpg)                            |
+| **Check passengers and sales**                          | **Use it on a phone**                                                       |
+| ![A vendor's list of paid bookings](docs/vendor.jpg)    | <img src="docs/phone.jpg" alt="The list of trips on a phone" width="220" /> |
+
+**Travellers**
+
+- Search trips, or look at the timetable.
+- Pick up to 10 seats on a map: bus seats, train compartments, launch cabins or chairs, and plane rows.
+- Pay by card within 15 minutes, while the seats are held.
+- Get a ticket with a QR code, to print or keep on a phone.
+- Cancel a ticket. The refund depends on how early it is.
+
+**Vendors**
+
+- Add trips with their classes, prices and boarding points. An admin checks each trip before it goes on sale.
+- See who has paid, and what was sold.
+- Check tickets at the door by scanning the QR code or typing the booking number.
+- Cancel a whole trip. Everyone who paid gets all their money back.
+
+**Admins**
+
+- Approve or reject trips, and choose which ones the home page shows.
+- Turn on selling for people, and block vendors who break the rules.
+- See all bookings, and send a refund again if Stripe did not take it.
+
+Everyone signs up as a traveller, with a confirmed email address or Google.
+
+## Built with
+
+React 19, Vite, Tailwind CSS, React Router, TanStack Query, React Hook Form, Firebase Authentication and Stripe. The [server](https://github.com/SarwarMorshad/book-now-server) uses Node.js, Express and MongoDB.
+
+## Run it on your computer
+
+You need Node.js 24, a [Firebase](https://console.firebase.google.com) project with email and Google login turned on, and a [Stripe](https://dashboard.stripe.com) account in test mode.
+
+**1. Start the server.** In its `.env`, fill in `JWT_SECRET`, `STRIPE_SECRET_KEY` (starts with `sk_test_`) and `FIREBASE_PROJECT_ID`.
 
 ```bash
+git clone https://github.com/SarwarMorshad/book-now-server.git
+cd book-now-server
 npm ci
-cp .env.example .env   # then fill in the values
-npm run dev            # http://localhost:5173
+cp .env.example .env
+npm run dev:local
 ```
 
-Other commands:
+This uses a temporary database with made-up trips. It is gone when you stop the server, and everyone who logs in to it is a traveller.
+
+**2. Start the website** in a second terminal. In its `.env`, fill in the Firebase values and the Stripe publishable key (starts with `pk_test_`). The ImgBB key is only for uploading pictures.
 
 ```bash
-npm run lint
-npm run build
-npm run preview
+git clone https://github.com/SarwarMorshad/book-now-client.git
+cd book-now-client
+npm ci
+cp .env.example .env
+npm run dev
 ```
 
-`.env.example` explains every setting. Values that start with `VITE_` end up in the browser, so never put a secret in them. Production builds take the server address from `.env.production`.
+Open http://localhost:5173. To pay, use card `4242 4242 4242 4242`, any later date and any 3 digits.
 
-GitHub runs the lint and the build on every pull request (`.github/workflows/checks.yml`).
+`.env.example` explains every setting. Values that start with `VITE_` end up in the browser, so never put a secret in them.
 
 ## Where things are
 
@@ -43,21 +84,23 @@ src/
   layouts/      Header, footer and page frames
   pages/        One file per page: public, auth, account, vendor, admin
   routes/       Every address, and where the old ones lead now
-  services/     Calls to the server, Stripe records and photo uploads
-  utils/        Dates, money, trips and setup
+  services/     Calls to the server, and photo uploads
+  utils/        Dates, money, seats, refunds and setup
 ```
 
 Colours, fonts and corner sizes are in `tailwind.config.js`. Shared styles such as buttons and tickets are in `src/index.css`.
 
-Built with React, Vite, Tailwind CSS, TanStack Query, React Router, React Hook Form, Firebase Authentication and Stripe.
-
 ## Good to know
 
-- Prices are in US dollars because the server charges in US dollars.
-- Departure times are Bangladesh time.
-- Buses have a 40-seat map. For trains, launches and planes people choose how many seats they want.
-- With a Stripe test key no real money moves. Use card `4242 4242 4242 4242`, any later date and any 3 digits.
+- Prices are in US dollars, and departure times are Bangladesh time.
+- The server decides prices, free seats and refunds. The refund rules are also written out in `src/utils/refunds.js`, so change both together.
+- `netlify.toml` lists every outside service a page may use. Add a new one there, or browsers block it.
 
-## Deploy
+## Checks and releases
 
-Netlify builds every pull request, and publishes `main` after a merge. `netlify.toml` holds the settings.
+```bash
+npm run lint
+npm run build
+```
+
+GitHub runs both on every pull request, and a pull request can only be merged when they pass. Netlify builds a preview of each pull request, and publishes `main` after a merge. Production builds take the server address from `.env.production`.
