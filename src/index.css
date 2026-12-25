@@ -178,7 +178,8 @@
 
 /* Home page: words beside the picture, with the search box over the bottom edge */
 .hero {
-  @apply relative;
+  @apply relative flex flex-col bg-forest text-cream;
+  min-height: 500px;
 }
 .hero-title {
   @apply font-display font-normal;
@@ -186,33 +187,48 @@
   line-height: 0.94;
   letter-spacing: -0.035em;
 }
+.hero-photos {
+  @apply absolute inset-0 isolate;
+}
 .hero-art {
-  @apply block w-full max-w-none object-cover;
-  height: 250px;
-  object-position: 50% 100%;
-  mask-image: linear-gradient(transparent, #000 30%);
+  @apply absolute inset-0 h-full w-full object-cover opacity-0;
+  object-position: 78% 50%;
+  /* The old photo stays until the new one has faded in over it. */
+  transition: opacity 0s 1.2s;
+}
+.hero-art.is-shown {
+  @apply z-[1] opacity-100;
+  transition: opacity 1.2s ease;
+}
+/* Darkens the photo only behind the words, so they are easy to read. */
+.hero-photos::after {
+  @apply absolute inset-0 z-[2];
+  content: "";
+  background: linear-gradient(rgb(20 30 14 / 0.72), rgb(20 30 14 / 0.56) 40%, transparent 60%);
+}
+.hero-pause {
+  @apply absolute right-4 top-4 z-[2] grid h-11 w-11 place-items-center rounded-full text-cream;
+  background: rgb(20 30 14 / 0.6);
+}
+.hero-pause:hover {
+  background: rgb(20 30 14 / 0.85);
 }
 .hero-search {
   @apply relative z-[2];
   margin-top: -48px;
 }
-@media (max-width: 600px) {
-  /* Closer in, so the ship is still easy to see */
-  .hero-art {
-    width: 160%;
-    height: 220px;
-    margin-left: -46%;
-  }
-}
 @media (min-width: 821px) {
   .hero {
-    min-height: clamp(370px, 29vw, 500px);
+    min-height: clamp(440px, 37vw, 680px);
   }
   .hero-art {
-    @apply absolute inset-y-0 right-0 m-0 h-full;
-    width: 62%;
-    object-position: 100% 100%;
-    mask-image: linear-gradient(to right, transparent, #000 34%);
+    object-position: 50% 58%;
+  }
+  .hero-art.is-low {
+    object-position: 50% 74%;
+  }
+  .hero-photos::after {
+    background: linear-gradient(to right, rgb(20 30 14 / 0.74), rgb(20 30 14 / 0.42) 34%, transparent 58%);
   }
   .hero-search {
     margin-top: -62px;
