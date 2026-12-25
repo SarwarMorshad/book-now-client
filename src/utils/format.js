@@ -1,10 +1,10 @@
-/** Stripe charges in US dollars, so prices are shown in dollars. Change both together. */
+/** Stripe charges in euros, so prices are shown in euros. Change both together. */
 export const money = (amount) => {
   const value = Number(amount) || 0;
   const cents = Number.isInteger(value) ? 0 : 2;
-  return value.toLocaleString("en-US", {
+  return value.toLocaleString("en-IE", {
     style: "currency",
-    currency: "USD",
+    currency: "EUR",
     minimumFractionDigits: cents,
     maximumFractionDigits: cents,
   });
@@ -24,9 +24,8 @@ export const longDay = (value) =>
 /** For moments such as "paid on", in the reader's own time zone. */
 export const onDate = (value) => date(value, { day: "numeric", month: "short", year: "numeric" });
 
-/** "25 Dec at 03:00", in Bangladesh, where people board. */
-export const boardedOn = (value) => {
-  const timeZone = "Asia/Dhaka";
+/** "25 Dec at 03:00", by the clocks of the city where people board. */
+export const boardedOn = (value, timeZone) => {
   const time = new Date(value).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone });
   return `${date(value, { day: "numeric", month: "short", timeZone })} at ${time}`;
 };

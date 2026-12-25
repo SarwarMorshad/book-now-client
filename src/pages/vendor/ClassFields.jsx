@@ -7,7 +7,7 @@ const LABELS = { coach: "Coaches", row: "Rows", cabin: "Cabins" };
 
 const priceRules = {
   required: "Enter the price.",
-  min: { value: 1, message: "At least $1." },
+  min: { value: 1, message: "At least €1." },
   shouldUnregister: true,
 };
 const unitRules = (kind) => ({
@@ -37,7 +37,7 @@ const ClassRow = ({ kind, picker, isOn, register, control, errors }) => {
       {isOn && (
         <div className="mt-3 flex flex-wrap items-start gap-4">
           <Field
-            label={`Price per ${kind.item}, US dollars`}
+            label={`Price per ${kind.item}, in euros`}
             type="number"
             inputMode="decimal"
             step="0.01"

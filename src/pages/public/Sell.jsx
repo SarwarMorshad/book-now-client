@@ -41,7 +41,7 @@ const NextStep = () => {
 const Sell = () => (
   <>
     <Title>Sell tickets</Title>
-    <SellBanner as="h1" title="Fill your empty seats" text="Put your trips in front of travellers across Bangladesh.">
+    <SellBanner as="h1" title="Fill your empty seats" text="Put your trips in front of travellers across Europe.">
       <NextStep />
     </SellBanner>
     <div className="page !gap-16">

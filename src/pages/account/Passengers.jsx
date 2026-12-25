@@ -45,7 +45,7 @@ const PassengerForm = ({ trip, kind, seats, boarding, setBoarding }) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [phone, setPhone] = useState(() => localStorage.getItem(PHONE) ?? "");
-  const abroad = trip.flightType === "international";
+  const abroad = trip.needsPassport;
   const back = `/tickets/${trip._id}?${new URLSearchParams({ class: kind.key, seats: seats.join(",") })}`;
 
   const book = useMutation({
@@ -130,7 +130,7 @@ const PassengerForm = ({ trip, kind, seats, boarding, setBoarding }) => {
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
           pattern="\+?[0-9][0-9 \-]{6,18}"
-          title="A phone number, for example 01711 000000"
+          title="A phone number, for example +49 151 23456789"
           hint="The vendor calls this number if the trip changes."
           className="max-w-[360px]"
           required
