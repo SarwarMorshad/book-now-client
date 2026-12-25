@@ -40,6 +40,21 @@ const About = () => (
           Ask a question
         </Button>
       </div>
+      <p className="t-small text-mute">
+        City names come from{" "}
+        <a href="https://www.geonames.org" className="link">
+          GeoNames
+        </a>
+        , train stations from{" "}
+        <a href="https://github.com/trainline-eu/stations" className="link">
+          Trainline
+        </a>{" "}
+        and airports from{" "}
+        <a href="https://ourairports.com" className="link">
+          OurAirports
+        </a>
+        .
+      </p>
     </main>
   </PosterLayout>
 );
