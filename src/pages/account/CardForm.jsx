@@ -3,15 +3,16 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { CardCvcElement, CardExpiryElement, CardNumberElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import toast from "react-hot-toast";
+import Agree from "../../components/Agree";
 import ActionButton from "../../components/ActionButton";
 import Button from "../../components/Button";
 import { Field, FormError } from "../../components/Form";
 import { errorText } from "../../services/api";
 import { cancelBooking } from "../../services/bookings";
 import { createPaymentIntent, recordPayment } from "../../services/payments";
+import { TEST_MODE } from "../../utils/business";
 import { money } from "../../utils/format";
 
-const TEST_MODE = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY?.startsWith("pk_test");
 const STYLE = {
   style: {
     base: {
@@ -158,6 +159,10 @@ const CardForm = ({ booking, timeUp, again }) => {
           Let these seats go
         </ActionButton>
       </div>
+      <Agree>
+        By paying you agree to the <Agree.To to="/terms">Terms</Agree.To> and the{" "}
+        <Agree.To to="/refunds">refund rules</Agree.To>.
+      </Agree>
       <p className="t-small text-mute">Card details go straight to Stripe. Book Now does not keep them.</p>
     </form>
   );

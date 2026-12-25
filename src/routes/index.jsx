@@ -63,6 +63,9 @@ const router = createBrowserRouter([
           { path: "track", ...page(() => import("../pages/public/Track")) },
           { path: "sell", ...page(() => import("../pages/public/Sell")) },
           { path: "help", ...page(() => import("../pages/public/Help")) },
+          { path: "terms", ...page(() => import("../pages/public/Terms")) },
+          { path: "privacy", ...page(() => import("../pages/public/Privacy")) },
+          { path: "refunds", ...page(() => import("../pages/public/Refunds")) },
           {
             element: <RequireAuth />,
             children: [
