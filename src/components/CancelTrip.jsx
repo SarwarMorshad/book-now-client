@@ -1,6 +1,11 @@
-import { longDay } from "../utils/format";
-import { routeOf } from "../utils/trips";
 import ActionButton from "./ActionButton";
+import CancelDetails from "./CancelDetails";
+
+const NOTES = [
+  "Everyone who booked loses their seats and gets all of their money back.",
+  "We don't message them yet, so call them. Their numbers stay in Bookings.",
+  "You can't undo this.",
+];
 
 /** Cancels a trip people have booked. `run` does it, for the vendor or an admin. */
 const CancelTrip = ({ ticket, run, refresh }) => (
@@ -12,7 +17,7 @@ const CancelTrip = ({ ticket, run, refresh }) => (
     refresh={refresh}
     confirm={{
       title: "Cancel this trip?",
-      body: `${routeOf(ticket)}, ${longDay(ticket.departureDate)} at ${ticket.departureTime}. Everyone who booked loses their seats and gets all of their money back. You can't undo this. We don't message them yet, so call them: their numbers stay in Bookings.`,
+      body: <CancelDetails trip={ticket} notes={NOTES} />,
       yes: "Cancel trip",
       no: "Keep it",
     }}
