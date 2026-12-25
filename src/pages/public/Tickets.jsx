@@ -8,9 +8,10 @@ import QueryView from "../../components/QueryView";
 import SaleTicket from "../../components/SaleTicket";
 import SearchForm from "../../components/SearchForm";
 import Title from "../../components/Title";
+import TravelHero from "../../components/TravelHero";
 import { getTickets } from "../../services/tickets";
 import { MODES } from "../../utils/modes";
-import { byDeparture, dayOf, hasLeft, placeMatches } from "../../utils/trips";
+import { byDeparture, dayOf, hasLeft, offerOf, placeMatches } from "../../utils/trips";
 
 const PER_PAGE = 10;
 const SORTS = {
@@ -21,11 +22,8 @@ const SORTS = {
 const SORT_OPTIONS = Object.entries(SORTS).map(([value, [label]]) => [value, label]);
 const TRANSPORT = [["", { label: "All" }], ...Object.entries(MODES)];
 
-const headingFor = (from, to) => {
-  if (from && to) return `Tickets from ${from} to ${to}`;
-  if (from) return `Tickets from ${from}`;
-  return to ? `Tickets to ${to}` : "Tickets";
-};
+const headingFor = (by, from, to) =>
+  [by ? `${MODES[by].label} tickets` : "Tickets", from && `from ${from}`, to && `to ${to}`].filter(Boolean).join(" ");
 
 const TripList = ({ trips }) => (
   <div className="flex flex-col gap-3">
@@ -58,10 +56,10 @@ const Tickets = () => {
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";
   const on = params.get("on") ?? "";
-  const by = params.get("by") ?? "";
+  const by = Object.hasOwn(MODES, params.get("by")) ? params.get("by") : "";
   const inClass = params.get("class") ?? "";
   const sort = Object.hasOwn(SORTS, params.get("sort")) ? params.get("sort") : "soonest";
-  const title = headingFor(from, to);
+  const title = headingFor(by, from, to);
 
   // Changing a filter goes back to page 1.
   const change = (name, value) => {
@@ -82,15 +80,16 @@ const Tickets = () => {
     ),
   ].sort();
 
-  const results = (trips) => {
-    const found = trips.filter(
-      (trip) =>
-        placeMatches(trip.fromLocation, trip.fromCountry, from) &&
-        placeMatches(trip.toLocation, trip.toCountry, to) &&
-        (!on || dayOf(trip) === on) &&
-        (!by || trip.transportType === by) &&
-        (!inClass || trip.classes.some(({ name, free }) => name === inClass && free)),
-    );
+  const found = (tickets.data ?? []).filter(
+    (trip) =>
+      placeMatches(trip.fromLocation, trip.fromCountry, from) &&
+      placeMatches(trip.toLocation, trip.toCountry, to) &&
+      (!on || dayOf(trip) === on) &&
+      (!by || trip.transportType === by) &&
+      (!inClass || trip.classes.some(({ name, free }) => name === inClass && free)),
+  );
+
+  const results = () => {
     const coming = found.filter((trip) => !hasLeft(trip)).sort(SORTS[sort][1]);
     if (!coming.length) {
       return (
@@ -111,48 +110,52 @@ const Tickets = () => {
   };
 
   return (
-    <div className="page">
+    <>
       <Title>{title}</Title>
-      <h1 className="t-h1 break-words">{title}</h1>
-      <div className="rounded-panel border-[1.5px] border-edge">
-        <SearchForm key={`${from}|${to}|${on}|${by}`} from={from} to={to} on={on} by={by} />
-      </div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div role="group" aria-label="Transport" className="flex flex-wrap gap-2">
-          {TRANSPORT.map(([value, { label, Icon }]) => (
-            <Button
-              key={value}
-              variant={by === value ? "dark" : "quiet"}
-              aria-pressed={by === value}
-              className="!px-4"
-              onClick={() => change("by", value)}
-            >
-              {Icon && <Icon size={22} aria-hidden />}
-              {label}
-            </Button>
-          ))}
+      <TravelHero by={by} title={title}>
+        {offerOf(found)}
+      </TravelHero>
+      <div className="page !pt-0">
+        <div className="hero-search rounded-panel border-2 border-forest">
+          <SearchForm key={`${from}|${to}|${on}|${by}`} from={from} to={to} on={on} by={by} />
         </div>
-        {by && classNames.length > 1 && (
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div role="group" aria-label="Transport" className="flex flex-wrap gap-2">
+            {TRANSPORT.map(([value, { label, Icon }]) => (
+              <Button
+                key={value}
+                variant={by === value ? "dark" : "quiet"}
+                aria-pressed={by === value}
+                className="!px-4"
+                onClick={() => change("by", value)}
+              >
+                {Icon && <Icon size={22} aria-hidden />}
+                {label}
+              </Button>
+            ))}
+          </div>
+          {by && classNames.length > 1 && (
+            <Select
+              label="Class"
+              value={inClass}
+              options={[["", "Any class"], ...classNames.map((name) => [name, name])]}
+              className="flex-[0_1_220px]"
+              onChange={(event) => change("class", event.target.value)}
+            />
+          )}
           <Select
-            label="Class"
-            value={inClass}
-            options={[["", "Any class"], ...classNames.map((name) => [name, name])]}
+            label="Sort by"
+            value={sort}
+            options={SORT_OPTIONS}
             className="flex-[0_1_220px]"
-            onChange={(event) => change("class", event.target.value)}
+            onChange={(event) => change("sort", event.target.value)}
           />
-        )}
-        <Select
-          label="Sort by"
-          value={sort}
-          options={SORT_OPTIONS}
-          className="flex-[0_1_220px]"
-          onChange={(event) => change("sort", event.target.value)}
-        />
+        </div>
+        <QueryView query={tickets} loading="Finding trips">
+          {results}
+        </QueryView>
       </div>
-      <QueryView query={tickets} loading="Finding trips">
-        {results}
-      </QueryView>
-    </div>
+    </>
   );
 };
 
