@@ -1,5 +1,6 @@
-import art from "../../assets/art/about.jpg";
+import art from "../../assets/art/about.webp";
 import Button from "../../components/Button";
+import PhotoPanel from "../../components/PhotoPanel";
 import Title from "../../components/Title";
 import PosterLayout from "../../layouts/PosterLayout";
 
@@ -10,12 +11,11 @@ const ROLES = [
 ];
 
 const Poster = () => (
-  <>
-    <div className="wrap relative z-[1] pt-[72px]">
-      <h1 className="t-hero">One counter for every way to travel</h1>
+  <PhotoPanel src={art}>
+    <div className="wrap py-10 min-[821px]:my-auto">
+      <h1 className="t-hero max-w-[8em]">One counter for every way to travel</h1>
     </div>
-    <img src={art} alt="" className="art object-[50%_100%]" style={{ height: "clamp(280px, 40vw, 640px)" }} />
-  </>
+  </PhotoPanel>
 );
 
 const About = () => (
@@ -23,7 +23,7 @@ const About = () => (
     <Title>About</Title>
     <main id="main" tabIndex={-1} className="page !gap-12 outline-none">
       <p className="max-w-[46ch] text-2xl leading-[1.4]">
-        Book Now puts bus, train, launch and plane tickets from many vendors in one place. You choose your seats, pay by
+        Book Now puts bus, train, ferry and plane tickets across Europe in one place. You choose your seats, pay by
         card, and your ticket is ready at once.
       </p>
       <div className="flex flex-wrap gap-8">
@@ -40,6 +40,21 @@ const About = () => (
           Ask a question
         </Button>
       </div>
+      <p className="t-small text-mute">
+        City names come from{" "}
+        <a href="https://www.geonames.org" className="link">
+          GeoNames
+        </a>
+        , train stations from{" "}
+        <a href="https://github.com/trainline-eu/stations" className="link">
+          Trainline
+        </a>{" "}
+        and airports from{" "}
+        <a href="https://ourairports.com" className="link">
+          OurAirports
+        </a>
+        .
+      </p>
     </main>
   </PosterLayout>
 );

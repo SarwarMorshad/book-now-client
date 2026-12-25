@@ -1,5 +1,6 @@
-import art from "../../assets/art/lost.jpg";
+import art from "../../assets/art/lost.webp";
 import Button from "../../components/Button";
+import PhotoPanel from "../../components/PhotoPanel";
 import Title from "../../components/Title";
 import PosterLayout from "../../layouts/PosterLayout";
 
@@ -18,33 +19,27 @@ const BROKEN = {
 const NotFound = ({ broken }) => {
   const { tab, title, text } = broken ? BROKEN : WRONG_ADDRESS;
   const poster = (
-    <>
-      <main id="main" tabIndex={-1} className="wrap relative z-[1] flex flex-col gap-7 pt-[72px] outline-none">
-        <h1 className="t-hero">{title}</h1>
-        <p className="text-xl">{text}</p>
+    <PhotoPanel src={art} className="flex-1 max-[820px]:min-h-[640px]">
+      <main id="main" tabIndex={-1} className="wrap flex flex-col gap-7 py-10 outline-none min-[821px]:my-auto">
+        <h1 className="t-hero max-w-[6em]">{title}</h1>
+        <p className="max-w-[32ch] text-xl font-semibold">{text}</p>
         <div className="flex flex-wrap gap-3">
           {broken && (
-            <Button variant="dark" onClick={() => window.location.reload()}>
+            <Button variant="light" onClick={() => window.location.reload()}>
               Load again
             </Button>
           )}
-          <Button to="/" variant={broken ? "quiet" : "dark"} className="!border-forest">
+          <Button to="/" variant={broken ? "outline" : "light"}>
             Go to the home page
           </Button>
           {!broken && (
-            <Button to="/tickets" variant="quiet" className="!border-forest">
+            <Button to="/tickets" variant="outline">
               Find tickets
             </Button>
           )}
         </div>
       </main>
-      <img
-        src={art}
-        alt=""
-        className="art mt-auto object-[50%_100%]"
-        style={{ height: "clamp(280px, 40vw, 640px)" }}
-      />
-    </>
+    </PhotoPanel>
   );
   return (
     <>

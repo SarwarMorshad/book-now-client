@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useFieldArray } from "react-hook-form";
 import { TbPlus, TbTrash } from "react-icons/tb";
 import Button from "../../components/Button";
@@ -6,8 +7,9 @@ import { MODES } from "../../utils/modes";
 
 const MOST = 8;
 
-/** Places where people get on, each with a time. Travellers choose one when they book. */
-const BoardingFields = ({ mode, register, control, errors }) => {
+/** Places where people get on, each with a time. Travellers choose one when they book. `stops` are suggestions. */
+const BoardingFields = ({ mode, stops, register, control, errors }) => {
+  const listId = useId();
   const { fields, append, remove } = useFieldArray({ control, name: "boardingPoints" });
   return (
     <fieldset className="flex flex-col gap-3">
@@ -15,12 +17,18 @@ const BoardingFields = ({ mode, register, control, errors }) => {
       <p className="t-small -mt-1 text-mute">
         {MODES[mode].board}. With more than one, travellers choose theirs when they book.
       </p>
+      <datalist id={listId}>
+        {stops.map((stop) => (
+          <option key={stop} value={stop} />
+        ))}
+      </datalist>
       {fields.map((field, i) => (
         <div key={field.id} className="flex flex-wrap items-end gap-3">
           <Field
             label={`Place ${i + 1}`}
             className="flex-[1_1_260px]"
             maxLength={60}
+            list={listId}
             error={errors.boardingPoints?.[i]?.place?.message}
             {...register(`boardingPoints.${i}.place`, {
               validate: (value) => value.trim() !== "" || "Enter the place.",

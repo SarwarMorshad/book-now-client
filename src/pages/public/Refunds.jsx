@@ -8,8 +8,8 @@ const SECTIONS = [
     <>
       <RefundRules />
       <p>
-        We count from the time the trip leaves, in Bangladesh time. The vendor keeps the part you don't get back. Once
-        the trip has left, a ticket can't be cancelled.
+        We count from the time the trip leaves, by the local time there. The vendor keeps the part you don't get back.
+        Once the trip has left, a ticket can't be cancelled.
       </p>
     </>,
   ],
