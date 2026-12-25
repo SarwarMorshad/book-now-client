@@ -105,6 +105,10 @@
 .btn-light {
   @apply border-cream bg-cream text-forest;
 }
+/* A second choice on a photo. */
+.btn-outline {
+  @apply border-cream bg-transparent text-cream;
+}
 /* White and dark grey are what Google asks for around its mark. */
 .btn-google {
   @apply gap-3;
@@ -165,15 +169,20 @@
   @apply right-0 translate-x-1/2;
 }
 
-/* Painted pictures fade into the sand colour behind them */
-.art {
-  @apply block w-full object-cover;
-  --fade: 22%;
-  mask-image: linear-gradient(transparent, #000 var(--fade));
-}
-
 .on-dark .brand-mark {
   @apply text-sand;
+}
+
+/* Darkens a photo only behind the words, so they are easy to read. */
+.hero-photos,
+.photo-panel {
+  --shade: linear-gradient(rgb(20 30 14 / 0.72), rgb(20 30 14 / 0.56) 40%, transparent 60%);
+}
+@media (min-width: 821px) {
+  .hero-photos,
+  .photo-panel:not(.is-tall) {
+    --shade: linear-gradient(to right, rgb(20 30 14 / 0.74), rgb(20 30 14 / 0.42) 34%, transparent 58%);
+  }
 }
 
 /* Home page: words beside the picture, with the search box over the bottom edge */
@@ -200,11 +209,10 @@
   @apply z-[1] opacity-100;
   transition: opacity 1.2s ease;
 }
-/* Darkens the photo only behind the words, so they are easy to read. */
 .hero-photos::after {
   @apply absolute inset-0 z-[2];
   content: "";
-  background: linear-gradient(rgb(20 30 14 / 0.72), rgb(20 30 14 / 0.56) 40%, transparent 60%);
+  background: var(--shade);
 }
 .hero-pause {
   @apply absolute right-4 top-4 z-[2] grid h-11 w-11 place-items-center rounded-full text-cream;
@@ -227,31 +235,37 @@
   .hero-art.is-low {
     object-position: 50% 74%;
   }
-  .hero-photos::after {
-    background: linear-gradient(to right, rgb(20 30 14 / 0.74), rgb(20 30 14 / 0.42) 34%, transparent 58%);
-  }
   .hero-search {
     margin-top: -62px;
   }
 }
 
-/* Words on the left, picture on the right. Stacked when there is no room for both. */
-.sell-banner {
-  @apply relative overflow-hidden text-cream;
-  background: #bc6118;
+/* A photo that fills its box, with words on it. The words go above the subject, or to its left when there is room. */
+.photo-panel {
+  @apply relative isolate flex flex-col overflow-hidden bg-forest text-cream;
+  min-height: 500px;
 }
-.sell-art {
-  height: clamp(240px, 38vw, 400px);
-  object-position: 78% 100%;
+.photo-panel > img {
+  @apply absolute inset-0 -z-[2] h-full w-full object-cover;
+  object-position: 78% 50%;
 }
-@media (min-width: 1100px) {
-  .sell-banner .wrap {
-    min-height: clamp(420px, 30vw, 560px);
+.photo-panel::after {
+  @apply absolute inset-0 -z-[1];
+  content: "";
+  background: var(--shade);
+}
+.photo-panel.is-tall {
+  min-height: min(125vw, 560px);
+}
+.photo-panel.is-tall > img {
+  object-position: 50% 60%;
+}
+@media (min-width: 821px) {
+  .photo-panel:not(.is-tall) {
+    min-height: clamp(440px, 37vw, 680px);
   }
-  .sell-art {
-    @apply absolute inset-y-0 right-0 h-full w-auto;
-    aspect-ratio: 3 / 2;
-    mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+  .photo-panel:not(.is-tall) > img {
+    object-position: 50% 72%;
   }
 }
 

@@ -1,5 +1,6 @@
-import art from "../../assets/art/about.jpg";
+import art from "../../assets/art/about.webp";
 import Button from "../../components/Button";
+import PhotoPanel from "../../components/PhotoPanel";
 import Title from "../../components/Title";
 import PosterLayout from "../../layouts/PosterLayout";
 
@@ -10,12 +11,11 @@ const ROLES = [
 ];
 
 const Poster = () => (
-  <>
-    <div className="wrap relative z-[1] pt-[72px]">
-      <h1 className="t-hero">One counter for every way to travel</h1>
+  <PhotoPanel src={art}>
+    <div className="wrap py-10 min-[821px]:my-auto">
+      <h1 className="t-hero max-w-[8em]">One counter for every way to travel</h1>
     </div>
-    <img src={art} alt="" className="art object-[50%_100%]" style={{ height: "clamp(280px, 40vw, 640px)" }} />
-  </>
+  </PhotoPanel>
 );
 
 const About = () => (

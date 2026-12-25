@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import art from "../../assets/art/inbox.jpg";
+import art from "../../assets/art/inbox.webp";
 import { useAuth } from "../../auth/AuthContext";
 import EnterHome from "../../auth/EnterHome";
 import { authErrorText } from "../../auth/authErrors";
