@@ -27,6 +27,10 @@ api.interceptors.response.use(undefined, async (error) => {
 /** Swaps the proof of who someone is for a session. */
 export const startSession = async (proof) => (await api.post(LOGIN, proof)).data;
 
+/** Ends the session on the server too, so a copy of it stops working. It must never keep someone from leaving. */
+export const endSession = (token) =>
+  api.post("/auth/logout", null, { headers: { Authorization: `Bearer ${token}` }, renewed: true }).catch(() => {});
+
 /** The message to show a person when a request fails. */
 export const errorText = (error) =>
   error?.response?.data?.message || "We could not reach the server. Check your connection and try again.";

@@ -14,7 +14,7 @@ import {
   updateProfile,
   verifyPasswordResetCode,
 } from "firebase/auth";
-import api, { onSessionEnd, startSession } from "../services/api";
+import api, { endSession, onSessionEnd, startSession } from "../services/api";
 import { auth } from "../utils/firebase";
 import { queryClient } from "../utils/queryClient";
 import { AuthContext } from "./AuthContext";
@@ -163,7 +163,11 @@ const AuthProvider = ({ children }) => {
         saveUser(next);
         setUser(next);
       },
-      logOut: () => signOut(auth),
+      logOut: async () => {
+        const token = localStorage.getItem("token");
+        await signOut(auth);
+        if (token) endSession(token);
+      },
     };
   }, [user, loading, enterServer]);
 
