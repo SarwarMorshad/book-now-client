@@ -30,6 +30,8 @@ npm run preview
 
 `.env.example` explains every setting. Values that start with `VITE_` end up in the browser, so never put a secret in them. Production builds take the server address from `.env.production`.
 
+GitHub runs the lint and the build on every pull request (`.github/workflows/checks.yml`).
+
 ## Where things are
 
 ```
