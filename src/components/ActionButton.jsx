@@ -6,7 +6,7 @@ import Button from "./Button";
 
 /**
  * A button that changes something on the server, then reloads the lists named in `refresh`.
- * `done` is the message, or makes it from the reply. With `confirm` ({ title, body, yes }) it asks first. `after` runs once it worked.
+ * `done` is the message, or makes it from the reply. With `confirm` ({ title, body, yes }) it asks first; `body` is a sentence or its own layout. `after` runs once it worked.
  */
 const ActionButton = ({ run, done, refresh = [], confirm, after, children, ...props }) => {
   const dialog = useRef(null);
@@ -38,12 +38,17 @@ const ActionButton = ({ run, done, refresh = [], confirm, after, children, ...pr
         <dialog ref={dialog} className="dialog text-left" aria-label={confirm.title}>
           <div className="flex flex-col gap-4 whitespace-normal font-normal">
             <h2 className="t-h3">{confirm.title}</h2>
-            <p>{confirm.body}</p>
+            {typeof confirm.body === "string" ? <p>{confirm.body}</p> : confirm.body}
             <div className="mt-2 flex flex-wrap gap-3">
-              <Button variant={confirm.danger === false ? "main" : "bad"} disabled={action.isPending} onClick={start}>
+              <Button
+                variant={confirm.danger === false ? "main" : "bad"}
+                className="flex-1"
+                disabled={action.isPending}
+                onClick={start}
+              >
                 {action.isPending ? "One moment…" : confirm.yes}
               </Button>
-              <Button variant="quiet" onClick={() => dialog.current.close()}>
+              <Button variant="quiet" className="flex-1" onClick={() => dialog.current.close()}>
                 {confirm.no ?? "Go back"}
               </Button>
             </div>
