@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import art from "../../assets/art/register.webp";
 import { homeFor, useAuth } from "../../auth/AuthContext";
@@ -15,6 +15,7 @@ import { EMAIL_RULE } from "../../utils/email";
 const Register = () => {
   const { user, signUp } = useAuth();
   const navigate = useNavigate();
+  const from = useLocation().state?.from;
   const [failure, setFailure] = useState("");
   const {
     control,
@@ -23,7 +24,7 @@ const Register = () => {
     formState: { errors, isSubmitting },
   } = useForm();
 
-  if (user) return <Navigate to={homeFor(user)} replace />;
+  if (user) return <Navigate to={from ?? homeFor(user)} replace />;
 
   const onFail = (error) => setFailure(authErrorText(error));
   const submit = ({ name, email, password }) => {
