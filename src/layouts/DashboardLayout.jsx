@@ -22,7 +22,7 @@ const DashboardLayout = () => {
   const { user } = useAuth();
   const leave = useLeave();
   return (
-    <div className="flex min-h-screen flex-wrap">
+    <div className="flex min-h-screen flex-wrap max-[820px]:content-start">
       <nav aria-label="Dashboard" className="on-dark flex-[1_0_200px] bg-forest text-cream">
         <div className="flex flex-col gap-5 px-5 py-7 max-[820px]:flex-row max-[820px]:flex-wrap max-[820px]:items-center max-[820px]:gap-2 max-[820px]:p-4 min-[821px]:sticky min-[821px]:top-0 min-[821px]:min-h-screen">
           <div className="px-3">
@@ -34,7 +34,7 @@ const DashboardLayout = () => {
                 key={path}
                 to={`/dashboard/${user.role}/${path}`}
                 className={({ isActive }) =>
-                  `rounded-control px-3 py-[11px] font-semibold hover:underline ${isActive ? "bg-sand text-forest" : ""}`
+                  `rounded-control px-3 py-[11px] font-semibold hover:underline max-[420px]:px-2 max-[420px]:text-[15px] ${isActive ? "bg-sand text-forest" : ""}`
                 }
               >
                 {label}
