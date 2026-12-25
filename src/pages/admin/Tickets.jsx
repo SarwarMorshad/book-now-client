@@ -52,7 +52,7 @@ const HomePageButton = ({ ticket }) => (
 );
 
 const ApproveButton = ({ ticket }) => (
-  <ActionButton small run={() => approveTicket(ticket._id)} done="Approved. It is on sale now." refresh={REFRESH}>
+  <ActionButton small run={() => approveTicket(ticket)} done="Approved. It is on sale now." refresh={REFRESH}>
     Approve
   </ActionButton>
 );
@@ -61,7 +61,7 @@ const RejectButton = ({ ticket }) => (
   <ActionButton
     variant="quiet"
     small
-    run={() => rejectTicket(ticket._id)}
+    run={() => rejectTicket(ticket)}
     done="Ticket rejected"
     refresh={REFRESH}
     confirm={{

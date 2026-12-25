@@ -1,8 +1,11 @@
 import api from "./api";
 
 export const getAllTickets = async () => (await api.get("/admin/tickets")).data.tickets;
-export const approveTicket = (id) => api.patch(`/admin/tickets/${id}/approve`);
-export const rejectTicket = (id) => api.patch(`/admin/tickets/${id}/reject`);
+// `seen` tells the server which version the admin looked at. It refuses when the vendor changed the trip since.
+const judge = (verdict) => (ticket) =>
+  api.patch(`/admin/tickets/${ticket._id}/${verdict}`, { seen: ticket.updatedAt ?? null });
+export const approveTicket = judge("approve");
+export const rejectTicket = judge("reject");
 /** Everyone who paid gets all of their money back. */
 export const cancelAnyTrip = (id) => api.patch(`/admin/tickets/${id}/cancel`);
 export const toggleOnHome = (id) => api.patch(`/admin/tickets/${id}/advertise`);
