@@ -1,3 +1,4 @@
+import Agree from "../components/Agree";
 import Button from "../components/Button";
 import { useAuth } from "./AuthContext";
 
@@ -40,6 +41,10 @@ const GoogleButton = ({ disabled, onEnter, onFail }) => {
         <GoogleMark />
         Continue with Google
       </Button>
+      <Agree>
+        When you create an account you agree to the <Agree.To to="/terms">Terms</Agree.To>. The{" "}
+        <Agree.To to="/privacy">Privacy</Agree.To> page says what we keep about you.
+      </Agree>
     </>
   );
 };
