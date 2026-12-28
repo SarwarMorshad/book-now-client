@@ -1,6 +1,11 @@
 import api from "./api";
 
-export const getAllTickets = async () => (await api.get("/admin/tickets")).data.tickets;
+// Long lists come page by page, for { text, show, page }.
+const pageOf = (path) => async (params) => (await api.get(path, { params })).data;
+export const getTicketPage = pageOf("/admin/tickets");
+export const getPeoplePage = pageOf("/admin/users");
+export const getBookingPage = pageOf("/admin/bookings");
+
 // `seen` tells the server which version the admin looked at. It refuses when the vendor changed the trip since.
 const judge = (verdict) => (ticket) =>
   api.patch(`/admin/tickets/${ticket._id}/${verdict}`, { seen: ticket.updatedAt ?? null });
@@ -10,10 +15,8 @@ export const rejectTicket = judge("reject");
 export const cancelAnyTrip = (id) => api.patch(`/admin/tickets/${id}/cancel`);
 export const toggleOnHome = (id) => api.patch(`/admin/tickets/${id}/advertise`);
 
-export const getPeople = async () => (await api.get("/admin/users")).data.users;
 export const setRole = (id, role) => api.patch(`/admin/users/${id}/role`, { role });
 export const blockVendor = (id) => api.patch(`/admin/users/${id}/fraud`);
 export const unblockVendor = (id) => api.patch(`/admin/users/${id}/remove-fraud`);
 
-export const getAllBookings = async () => (await api.get("/admin/bookings")).data.bookings;
 export const sendRefunds = () => api.post("/admin/refunds/send");

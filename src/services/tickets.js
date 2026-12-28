@@ -1,6 +1,11 @@
 import api from "./api";
 
-export const getTickets = async () => (await api.get("/tickets")).data.tickets;
+/** One page of trips for { from, to, on, by, inClass, sort, page }, with how many fit and what they cost. */
+export const searchTrips = async (params) => (await api.get("/tickets/search", { params })).data;
+/** The trips for the home page, and an offer for each way to travel. */
+export const getHomeTrips = async () => (await api.get("/tickets/home")).data;
+/** What leaves a city on a day. Without them, the server starts at the next departure. */
+export const getTimetable = async (params) => (await api.get("/tickets/timetable", { params })).data;
 export const getTicket = async (id) => (await api.get(`/tickets/${id}`)).data.ticket;
 /** How every class of a trip looks inside, and which seats are taken. */
 export const getSeatPlan = async (id) => {
