@@ -75,7 +75,7 @@ const SECTIONS = [
     "How long we keep it",
     <Points
       items={[
-        "Passport numbers: until 7 days after the trip leaves. If a paid ticket is cancelled, we delete them at once. If you never pay, after 3 days.",
+        "Passport numbers: until 7 days after the trip leaves. If a passenger or the whole ticket is cancelled, we delete theirs at once. If you never pay, after 3 days.",
         "Your account: until you ask us to delete it.",
         "Bookings and payments: as long as we need them for your trip, refunds and our accounts.",
       ]}
@@ -116,7 +116,7 @@ const Privacy = () => (
   <LegalPage
     title="Privacy"
     intro="What we know about you, why we need it, and who else can see it."
-    updated="25 December 2026"
+    updated="28 December 2026"
     sections={TEST_MODE ? [PROJECT, ...SECTIONS] : SECTIONS}
   />
 );

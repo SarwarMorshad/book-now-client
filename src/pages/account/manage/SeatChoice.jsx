@@ -1,6 +1,6 @@
 import { useState } from "react";
 import QueryView from "../../../components/QueryView";
-import RadioCard, { RadioCards } from "../../../components/RadioCard";
+import ChoiceCard, { ChoiceCards } from "../../../components/ChoiceCard";
 import SeatPlan from "../../../components/SeatPlan";
 import { ownSeats, useChange } from "../../../hooks/useChange";
 import { useSeats } from "../../../hooks/useSeats";
@@ -13,11 +13,11 @@ const People = ({ who, onPick }) => {
       <p id="who" className="font-semibold">
         Who is this {item} for?
       </p>
-      <RadioCards aria-labelledby="who">
+      <ChoiceCards aria-labelledby="who">
         {booking.selectedSeats.map((before, i) => {
           const isTaken = !seats[i] && !isOtherClass && taken.includes(before);
           return (
-            <RadioCard
+            <ChoiceCard
               key={before}
               name="who"
               title={nameOf(i)}
@@ -28,7 +28,7 @@ const People = ({ who, onPick }) => {
             />
           );
         })}
-      </RadioCards>
+      </ChoiceCards>
     </div>
   );
 };

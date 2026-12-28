@@ -43,12 +43,12 @@ const History = ({ booking }) => {
   if (!history.length) return null;
   return (
     <Section title="Earlier changes">
-      {history.map(({ _id, paidAt, due, items }) => (
-        <div key={_id} className="flex flex-col gap-2">
+      {history.map((change) => (
+        <div key={change._id} className="flex flex-col gap-2">
           <p className="text-mute">
-            {onDate(paidAt)}, {paidText(due)}
+            {onDate(change.paidAt)}, {paidText(change)}
           </p>
-          <ChangeList items={items} />
+          <ChangeList items={change.items} />
         </div>
       ))}
     </Section>
@@ -57,18 +57,19 @@ const History = ({ booking }) => {
 
 /** The rows for what costs the fee: [page, icon, title, how it is now]. Only what this booking can change. */
 const optionsFor = ({ booking, trip, items, chosen, missing, item, points, boardingPoint, people, problem }) => {
+  const many = booking.quantity > 1 ? "s" : "";
   const className = items.find(({ part }) => part === "class")?.to ?? booking.className;
   return [
     ["date", TbCalendarEvent, "Date and time", `${longDay(trip.departureDate)}, ${trip.departureTime}`],
     trip.classes?.length > 1 && ["class", TbStar, "Class", className],
-    ["seats", TbArmchair, item === "cabin" ? "Cabins" : "Seats", missing ? problem : chosen.join(", ")],
+    ["seats", TbArmchair, (item === "cabin" ? "Cabin" : "Seat") + many, missing ? problem : chosen.join(", ")],
     points.length > 1 && [
       "boarding",
       TbMapPin,
       "Where you board",
       boardingPoint ? `${boardingPoint.time}, ${boardingPoint.place}` : "Not chosen yet",
     ],
-    people.length > 0 && ["names", TbUsers, "Passenger names", people.map(({ name }) => name.trim()).join(", ")],
+    people.length > 0 && ["names", TbUsers, `Passenger name${many}`, people.map(({ name }) => name.trim()).join(", ")],
   ].filter(Boolean);
 };
 
