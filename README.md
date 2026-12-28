@@ -22,6 +22,7 @@ This is a personal project, not a real shop. The trips are examples and payments
 - Pick up to 10 seats on a map: bus seats, train coaches, ferry cabins, and plane rows.
 - Pay by card within 15 minutes, while the seats are held.
 - Get a ticket with a QR code, to print or keep on a phone.
+- Change a paid booking until 24 hours before it leaves: date, class, seats, boarding point or names, for €3 and the price difference.
 - Cancel a ticket. The refund depends on how early it is.
 
 **Vendors**

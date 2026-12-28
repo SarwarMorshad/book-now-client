@@ -24,7 +24,7 @@ const QUESTIONS = [
   ],
   [
     "Can I change my booking?",
-    "Yes, until 24 hours before the trip leaves. Open My bookings and choose Manage booking to change your seats, where you board, or a name or passport number. All changes you make together cost €3. A new phone number is free.",
+    "Yes, until 24 hours before the trip leaves. Open My bookings and choose Manage booking to change the date and time, your class, your seats, where you board, or a name or passport number. All changes you make together cost €3. If the new trip or class has another price, you pay the difference or get it back. A new phone number is free.",
   ],
   [
     "Where is my ticket?",

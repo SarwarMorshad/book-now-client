@@ -11,7 +11,12 @@ export const cancelBooking = (id) => api.patch(`/bookings/${id}/cancel`);
 /** `refund` is the amount we showed. The server refuses when it would now be less. */
 export const cancelTicket = (id, refund) => api.patch(`/bookings/${id}/cancel-ticket`, { refund });
 
-/** Starts a change. `wanted` has the `fee` we showed. The booking changes once that is paid. */
+/** One page of the trips a booking can move to, for { classKey, page }. */
+export const getOtherTrips = async (id, params) => (await api.get(`/bookings/${id}/other-trips`, { params })).data;
+/**
+ * Starts a change. `wanted` has the `fee` and price `difference` we showed. The booking changes once that is paid,
+ * or at once when there is nothing to pay. Then it has no `change`.
+ */
 export const changeBooking = async (id, wanted) =>
   withPayBy((await api.post(`/bookings/${id}/change`, wanted)).data.booking);
 export const payForChange = async (id) => (await api.post(`/bookings/${id}/change/pay`)).data.clientSecret;
