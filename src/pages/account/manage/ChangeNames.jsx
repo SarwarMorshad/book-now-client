@@ -3,14 +3,14 @@ import { useChange } from "../../../hooks/useChange";
 import Option from "./Option";
 
 const ChangeNames = () => {
-  const { trip, people, chosen, item, setPeople } = useChange();
+  const { trip, people, seats, item, setPeople } = useChange();
   const { needsPassport } = trip;
   return (
     <Option title="Change passenger names" isPossible={people.length > 0}>
       <div className="flex flex-col gap-4">
         {needsPassport && <p>We don't show saved passport numbers. Enter one only if it was wrong.</p>}
         {people.map(({ name, passport }, i) => {
-          const who = chosen[i] ? `${item === "cabin" ? "Cabin" : "Seat"} ${chosen[i]}` : `Passenger ${i + 1}`;
+          const who = seats[i] ? `${item === "cabin" ? "Cabin" : "Seat"} ${seats[i]}` : `Passenger ${i + 1}`;
           const set = (field) => (event) =>
             setPeople(people.map((person, at) => (at === i ? { ...person, [field]: event.target.value } : person)));
           return (

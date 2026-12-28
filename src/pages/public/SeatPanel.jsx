@@ -100,6 +100,12 @@ const Chooser = ({ trip, classes, taken }) => {
     setChosen(next);
     setLost([]);
   };
+  const toggle = (name) => {
+    if (seats.includes(name)) choose(seats.filter((other) => other !== name));
+    else if (seats.length < MOST_SEATS) {
+      choose([...seats, name].sort((a, b) => names.indexOf(a) - names.indexOf(b)));
+    }
+  };
   const pick = (key) => {
     setPicked(key);
     choose([]);
@@ -111,15 +117,7 @@ const Chooser = ({ trip, classes, taken }) => {
       <h2 className="t-h3">
         Choose up to {MOST_SEATS} {plan.item}s
       </h2>
-      <SeatPlan
-        key={plan.key}
-        mode={trip.transportType}
-        plan={plan}
-        taken={taken}
-        chosen={seats}
-        max={MOST_SEATS}
-        onChange={choose}
-      />
+      <SeatPlan key={plan.key} mode={trip.transportType} plan={plan} taken={taken} chosen={seats} onPress={toggle} />
       <Choice trip={trip} plan={plan} seats={seats} lost={lost} isSoldOut={!kind.free} />
     </>
   );
