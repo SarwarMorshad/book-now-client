@@ -62,7 +62,7 @@ const Home = () => {
   return (
     <PosterLayout poster={<Hero />}>
       <Title />
-      <main id="main" tabIndex={-1} className="outline-none">
+      <div>
         <div className="wrap hero-search">
           <div className="rounded-panel border-2 border-forest">
             <SearchForm />
@@ -93,7 +93,7 @@ const Home = () => {
             See how selling works
           </Button>
         </SellBanner>
-      </main>
+      </div>
     </PosterLayout>
   );
 };

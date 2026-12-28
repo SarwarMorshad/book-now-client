@@ -5,8 +5,10 @@ import Header from "./Header";
 const PosterLayout = ({ poster, children }) => (
   <div className="flex min-h-screen flex-col">
     <Header />
-    <div className={`flex flex-col ${children ? "" : "flex-1"}`}>{poster}</div>
-    {children}
+    <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+      <div className={`flex flex-col ${children ? "" : "flex-1"}`}>{poster}</div>
+      {children}
+    </main>
     <Footer />
   </div>
 );

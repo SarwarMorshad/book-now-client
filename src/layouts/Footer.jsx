@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { Link } from "react-router-dom";
 import { TbArrowUp } from "react-icons/tb";
+import { focusMain } from "../utils/focus";
 import { MODES } from "../utils/modes";
 import Brand from "./Brand";
 
@@ -52,6 +53,7 @@ const Route = () => (
 const toTop = () => {
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+  focusMain();
 };
 
 /** Shaped like a ticket: links on the main part, the small print on the stub. */
