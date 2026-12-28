@@ -124,6 +124,8 @@ const PlaceField = ({ ref, label, name, value, places, onChange, hint, error, cl
                 ref={list}
                 id={`${id}-list`}
                 role="listbox"
+                // Browsers let Tab stop on a list that scrolls. The arrow keys in the box already move through it.
+                tabIndex={-1}
                 aria-label={label}
                 className="max-h-[min(380px,50vh)] overflow-y-auto py-1.5"
               >

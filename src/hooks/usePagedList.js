@@ -38,7 +38,13 @@ export const usePagedList = (key, getPage) => {
   };
   return {
     query,
-    controls: { text, onText: fromStart(setText), show, onShow: fromStart(setShow) },
+    controls: {
+      text,
+      onText: fromStart(setText),
+      show,
+      onShow: fromStart(setShow),
+      found: query.isPlaceholderData ? undefined : query.data?.total,
+    },
     pages: { page: query.data?.page ?? 1, total: query.data?.pages ?? 1, onChange: turnTo },
   };
 };

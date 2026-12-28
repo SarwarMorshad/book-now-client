@@ -20,7 +20,7 @@ const NotFound = ({ broken }) => {
   const { tab, title, text } = broken ? BROKEN : WRONG_ADDRESS;
   const poster = (
     <PhotoPanel src={art} className="flex-1 max-[820px]:min-h-[640px]">
-      <main id="main" tabIndex={-1} className="wrap flex flex-col gap-7 py-10 outline-none min-[821px]:my-auto">
+      <div className="wrap flex flex-col gap-7 py-10 min-[821px]:my-auto">
         <h1 className="t-hero max-w-[6em]">{title}</h1>
         <p className="max-w-[32ch] text-xl font-semibold">{text}</p>
         <div className="flex flex-wrap gap-3">
@@ -38,7 +38,7 @@ const NotFound = ({ broken }) => {
             </Button>
           )}
         </div>
-      </main>
+      </div>
     </PhotoPanel>
   );
   return (

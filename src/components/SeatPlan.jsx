@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 
 const FREE = "border-edge bg-cream hover:bg-panel";
 const YOURS = "border-forest bg-sand";
@@ -19,9 +19,12 @@ const Key = ({ look, children }) => (
   </span>
 );
 
-const Place = ({ name, item, isTaken, isYours, onClick }) => (
+const Place = ({ name, item, isTaken, isYours, isStop, onFocus, onClick }) => (
   <button
     type="button"
+    data-place={name}
+    tabIndex={isStop ? 0 : -1}
+    onFocus={onFocus}
     disabled={isTaken}
     aria-pressed={isYours}
     aria-label={`${item === "cabin" ? "Cabin" : "Seat"} ${name}${isTaken ? ", taken" : ""}`}
@@ -65,6 +68,17 @@ const columnsFor = (rows, item) =>
     })
     .join(" ");
 
+/** The nearest free place when someone presses an arrow key: sideways along the rows, up and down in the column. */
+const nextPlace = (rows, isFree, from, key) => {
+  const flat = rows.flat().filter(Boolean);
+  const column = rows.find((row) => row.includes(from)).indexOf(from);
+  const line = key === "ArrowLeft" || key === "ArrowRight" ? flat : rows.map((row) => row[column]).filter(Boolean);
+  const at = line.indexOf(from);
+  if (key === "ArrowRight" || key === "ArrowDown") return line.slice(at + 1).find(isFree);
+  if (key === "ArrowLeft" || key === "ArrowUp") return line.slice(0, at).findLast(isFree);
+  return undefined;
+};
+
 /** The seats or cabins of one class, as the server drew them. `taken` and `chosen` are lists of names. */
 const SeatPlan = ({ mode, plan, taken, chosen, max, onChange }) => {
   const { sections, item } = plan;
@@ -76,6 +90,19 @@ const SeatPlan = ({ mode, plan, taken, chosen, max, onChange }) => {
     return Math.max(0, picked >= 0 ? picked : sections.findIndex(freeIn));
   });
   const section = sections[current];
+  // Tab stops once in the plan, and the arrow keys move inside it. Otherwise it takes 50 presses to get past.
+  const id = useId();
+  const grid = useRef(null);
+  const [last, setLast] = useState(null);
+  const free = section.rows.flat().filter((name) => name && isFree(name));
+  const stop = free.includes(last) ? last : (free.find((name) => chosen.includes(name)) ?? free[0]);
+
+  const onKeyDown = (event) => {
+    if (!event.key.startsWith("Arrow")) return;
+    event.preventDefault();
+    const next = nextPlace(section.rows, isFree, event.target.dataset.place, event.key);
+    if (next) grid.current.querySelector(`[data-place="${next}"]`).focus();
+  };
 
   const toggle = (name) => {
     if (chosen.includes(name)) onChange(chosen.filter((other) => other !== name));
@@ -100,7 +127,15 @@ const SeatPlan = ({ mode, plan, taken, chosen, max, onChange }) => {
           <span>{section.name ?? "Door"}</span>
           <span>{section.name ? `${freeIn(section)} free` : "Driver"}</span>
         </div>
-        <div className="grid gap-2 max-[420px]:gap-1" style={{ gridTemplateColumns: columnsFor(section.rows, item) }}>
+        <div
+          ref={grid}
+          role="group"
+          aria-label={item === "cabin" ? "Cabins" : "Seats"}
+          aria-describedby={`${id}-keys`}
+          onKeyDown={onKeyDown}
+          className="peer grid gap-2 max-[420px]:gap-1"
+          style={{ gridTemplateColumns: columnsFor(section.rows, item) }}
+        >
           {section.rows.flatMap((row, r) =>
             row.map((name, i) =>
               name ? (
@@ -110,6 +145,8 @@ const SeatPlan = ({ mode, plan, taken, chosen, max, onChange }) => {
                   item={item}
                   isTaken={!isFree(name)}
                   isYours={chosen.includes(name)}
+                  isStop={name === stop}
+                  onFocus={() => setLast(name)}
                   onClick={() => toggle(name)}
                 />
               ) : (
@@ -118,6 +155,12 @@ const SeatPlan = ({ mode, plan, taken, chosen, max, onChange }) => {
             ),
           )}
         </div>
+        <p
+          id={`${id}-keys`}
+          className="t-small sr-only text-center text-mute peer-has-[:focus-visible]:not-sr-only peer-has-[:focus-visible]:!mt-3"
+        >
+          Use the arrow keys to move between {item}s.
+        </p>
       </div>
       {plan.sleeps && (
         <p className="t-small text-mute">
