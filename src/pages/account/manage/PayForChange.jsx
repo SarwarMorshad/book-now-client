@@ -1,16 +1,16 @@
 import { useNavigate } from "react-router-dom";
-import ActionButton from "../../components/ActionButton";
-import Button from "../../components/Button";
-import ChangeSummary from "../../components/ChangeSummary";
-import Notice from "../../components/Notice";
-import PayTimer from "../../components/PayTimer";
-import QueryView from "../../components/QueryView";
-import Title from "../../components/Title";
-import { useBooking } from "../../hooks/useBooking";
-import { clock, useCountdown } from "../../hooks/useCountdown";
-import { confirmChange, payForChange, stopChange } from "../../services/bookings";
-import { differences } from "../../utils/changes";
-import CardForm from "./CardForm";
+import ActionButton from "../../../components/ActionButton";
+import Button from "../../../components/Button";
+import ChangeSummary from "../../../components/ChangeSummary";
+import Notice from "../../../components/Notice";
+import PayTimer from "../../../components/PayTimer";
+import QueryView from "../../../components/QueryView";
+import Title from "../../../components/Title";
+import { useBooking } from "../../../hooks/useBooking";
+import { clock, useCountdown } from "../../../hooks/useCountdown";
+import { confirmChange, payForChange, stopChange } from "../../../services/bookings";
+import { differences, dueOf } from "../../../utils/changes";
+import CardForm from "../CardForm";
 
 const Paying = ({ booking }) => {
   const navigate = useNavigate();
@@ -27,14 +27,14 @@ const Paying = ({ booking }) => {
         <CardForm
           payment={{
             id: change._id,
-            amount: change.fee,
+            amount: dueOf(change),
             start: () => payForChange(booking._id),
             record: (paymentId) => confirmChange(booking._id, paymentId),
             done: "Paid. Your booking is changed.",
             unrecorded: "Your card has been charged. One step is left to change your booking.",
             finish: "Finish my change",
           }}
-          after={() => navigate(`/my-bookings/${booking._id}/ticket`, { replace: true })}
+          after={() => navigate(`/my-bookings/${booking._id}/ticket`, { replace: true, state: { isChanged: true } })}
           timeUp={
             !left && (
               <>
@@ -55,12 +55,12 @@ const Paying = ({ booking }) => {
           </ActionButton>
         </CardForm>
       </div>
-      <ChangeSummary booking={booking} items={differences(booking, change)} fee={change.fee} />
+      <ChangeSummary booking={booking} items={differences(booking, change)} cost={change} />
     </div>
   );
 };
 
-/** For the fee of a change made on the Manage booking page. The booking changes once it is paid. */
+/** For a change made on the Manage booking pages. The booking changes once it is paid. */
 const PayForChange = () => {
   const { query, booking } = useBooking();
   return (
