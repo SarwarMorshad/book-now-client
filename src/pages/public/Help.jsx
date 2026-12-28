@@ -20,7 +20,11 @@ const QUESTIONS = [
   ],
   [
     "Can I cancel?",
-    "Before you pay, choose Let these seats go on the payment page. A paid ticket can be cancelled in My bookings until the trip leaves. You see how much you get back before you confirm.",
+    "Before you pay, choose Let these seats go on the payment page. For a paid ticket, open My bookings and choose Manage booking. You can cancel until the trip leaves, and you see how much you get back before you confirm.",
+  ],
+  [
+    "Can I change my booking?",
+    "Yes, until 24 hours before the trip leaves. Open My bookings and choose Manage booking to change your seats, where you board, or a name or passport number. All changes you make together cost €3. A new phone number is free.",
   ],
   [
     "Where is my ticket?",

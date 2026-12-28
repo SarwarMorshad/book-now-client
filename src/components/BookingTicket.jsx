@@ -4,7 +4,6 @@ import { isTripCancelled, refundText } from "../utils/refunds";
 import { seatsOf } from "../utils/seats";
 import { bookingNumber } from "../utils/trips";
 import Button from "./Button";
-import CancelTicket from "./CancelTicket";
 import Status from "./Status";
 import Ticket from "./Ticket";
 
@@ -48,7 +47,11 @@ const Stub = ({ booking }) => {
           <Button to={`/my-bookings/${booking._id}/ticket`} variant="light">
             Open ticket
           </Button>
-          <CancelTicket booking={booking} variant="text" />
+          {booking.refundNow && (
+            <Button to={`/my-bookings/${booking._id}/manage`} variant="text">
+              Manage booking
+            </Button>
+          )}
         </div>
       </>
     );
