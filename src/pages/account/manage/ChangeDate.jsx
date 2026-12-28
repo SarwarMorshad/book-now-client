@@ -3,7 +3,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import BookingBox from "../../../components/BookingBox";
 import Button from "../../../components/Button";
 import QueryView from "../../../components/QueryView";
-import RadioCard, { RadioCards } from "../../../components/RadioCard";
+import ChoiceCard, { ChoiceCards } from "../../../components/ChoiceCard";
 import { useChange } from "../../../hooks/useChange";
 import { getOtherTrips } from "../../../services/bookings";
 import { count, longDay, money } from "../../../utils/format";
@@ -32,7 +32,7 @@ const TripCard = ({ option }) => {
   // What they paid counts, even when the vendor sells their own trip for another price now.
   const paid = isNow && classKey === booking.classKey ? booking.totalPrice / booking.quantity : price;
   return (
-    <RadioCard
+    <ChoiceCard
       name="trip"
       title={longDay(option.departureDate)}
       note={[option.departureTime, arrivesText(option)].filter(Boolean).join(" to ")}
@@ -95,11 +95,11 @@ const Trips = ({ trips, more }) => {
           Other trips from {ticket.fromLocation} to {ticket.toLocation} with {ticket.vendorName}. The price difference
           is for your {quantity > 1 ? count(quantity, item) : item}.
         </p>
-        <RadioCards aria-labelledby="trips">
+        <ChoiceCards aria-labelledby="trips">
           {[ticket, ...trips].sort(byDeparture).map((option) => (
             <TripCard key={option._id} option={option} />
           ))}
-        </RadioCards>
+        </ChoiceCards>
         {more.hasNextPage && (
           <Button variant="quiet" disabled={more.isFetchingNextPage} onClick={() => more.fetchNextPage()}>
             Show later trips

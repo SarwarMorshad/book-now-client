@@ -8,7 +8,7 @@ import Title from "../../components/Title";
 import { useBooking } from "../../hooks/useBooking";
 import { boardedOn, longDay, money, onDate } from "../../utils/format";
 import { MODES } from "../../utils/modes";
-import { refundText } from "../../utils/refunds";
+import { backText, refundText } from "../../utils/refunds";
 import { placesOf } from "../../utils/seats";
 import { arrivesText, bookingNumber, routeOf } from "../../utils/trips";
 
@@ -37,6 +37,17 @@ const Passengers = ({ booking, fallback }) => {
   );
 };
 
+/** Says why this ticket is a new one: a change, or `cancelled` seats with their `title` and refund. */
+const NewTicket = ({ cancelled }) => (
+  <div role="status" className="no-print flex flex-col gap-1 rounded-control bg-panel p-3.5">
+    <p className="break-words font-semibold">{cancelled?.title ?? "Your booking is changed."}</p>
+    <p>
+      {cancelled && `${backText(cancelled)} `}
+      If you printed the old ticket, print this one. The old code no longer works.
+    </p>
+  </div>
+);
+
 /** The ticket to show when boarding. It can be printed or saved as a PDF from the browser. */
 const PaidTicket = () => {
   const { user } = useAuth();
@@ -60,12 +71,7 @@ const PaidTicket = () => {
             </Notice>
           ) : (
             <>
-              {state?.isChanged && (
-                <div role="status" className="no-print flex flex-col gap-1 rounded-control bg-panel p-3.5">
-                  <p className="font-semibold">Your booking is changed.</p>
-                  <p>If you printed the old ticket, print this one. The old code no longer works.</p>
-                </div>
-              )}
+              {(state?.isChanged || state?.cancelled) && <NewTicket cancelled={state.cancelled} />}
               <article className="print-exact flex flex-col gap-8 rounded-panel bg-olive p-8 text-cream max-[480px]:p-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-4">
                   <span className="font-display text-[29px] leading-none">Book Now</span>

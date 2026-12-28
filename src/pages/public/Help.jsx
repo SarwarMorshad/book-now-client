@@ -20,7 +20,7 @@ const QUESTIONS = [
   ],
   [
     "Can I cancel?",
-    "Before you pay, choose Let these seats go on the payment page. For a paid ticket, open My bookings and choose Manage booking. You can cancel until the trip leaves, and you see how much you get back before you confirm.",
+    "Before you pay, choose Let these seats go on the payment page. For a paid ticket, open My bookings and choose Manage booking. You can cancel everyone or only some passengers until the trip leaves, and you see how much you get back before you confirm.",
   ],
   [
     "Can I change my booking?",

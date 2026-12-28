@@ -31,8 +31,10 @@ const isPaid = ({ status }) => status === "paid";
 /** Seats sold, then the money from tickets, from cancelled ones, and in all. */
 const totals = (bookings) => {
   const paid = bookings.filter(isPaid);
-  const kept = moneyIn(bookings) - moneyIn(paid);
-  return [seatsIn(paid), money(moneyIn(paid)), kept ? money(kept) : "", money(moneyIn(bookings))];
+  // Of a paid ticket, some seats can be cancelled. What was kept of those is in `moneyIn`, but not in its price.
+  const fromTickets = paid.reduce((sum, { totalPrice }) => sum + totalPrice, 0);
+  const kept = moneyIn(bookings) - fromTickets;
+  return [seatsIn(paid), money(fromTickets), kept > 0.001 ? money(kept) : "", money(moneyIn(bookings))];
 };
 
 const Big = ({ name, value }) => (
