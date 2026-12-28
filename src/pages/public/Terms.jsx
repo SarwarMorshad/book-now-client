@@ -65,6 +65,11 @@ const SECTIONS = [
         can't run as sold, it must be cancelled, and everyone gets all of their money back.
       </p>
       <p>
+        You can change your seats, boarding point, and passengers' names and passport numbers until 24 hours before the
+        trip leaves. Each time you change a booking costs €3, however many things you change at once. Correcting your
+        phone number is free.
+      </p>
+      <p>
         You can cancel a paid ticket until the trip leaves. How much you get back is on the{" "}
         <Link to="/refunds" className="link">
           Refunds
@@ -108,7 +113,7 @@ const Terms = () => (
   <LegalPage
     title="Terms"
     intro="What you can expect from us, and what we ask of you, when you book or sell on Book Now."
-    updated="25 December 2026"
+    updated="28 December 2026"
     sections={TEST_MODE ? [PRACTICE, ...SECTIONS] : SECTIONS}
   />
 );

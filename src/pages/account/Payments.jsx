@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import Button from "../../components/Button";
-import DataTable from "../../components/DataTable";
+import DataTable, { TwoLines } from "../../components/DataTable";
 import Notice from "../../components/Notice";
 import QueryView from "../../components/QueryView";
 import AccountLayout from "../../layouts/AccountLayout";
@@ -26,7 +26,7 @@ const PaymentTable = ({ payments }) => (
     rows={payments.map((payment) => ({
       key: payment._id,
       cells: [
-        payment.ticketTitle,
+        payment.isChange ? <TwoLines top={payment.ticketTitle} bottom="Fee for a change" /> : payment.ticketTitle,
         bookingNumber({ _id: payment.bookingId }),
         onDate(payment.createdAt),
         <span className="break-all">{payment.paymentIntentId}</span>,

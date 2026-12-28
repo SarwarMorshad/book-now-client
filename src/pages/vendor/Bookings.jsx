@@ -25,7 +25,12 @@ const rowFor = (booking) => ({
   key: booking._id,
   cells: [
     <TripCell trip={booking.ticket} showMode />,
-    <Riders booking={booking} />,
+    <>
+      <Riders booking={booking} />
+      {booking.changes?.length > 0 && (
+        <span className="t-small text-mute">Changed on {onDate(booking.changes.at(-1).paidAt)}</span>
+      )}
+    </>,
     booking.phone ? <Phone number={booking.phone} /> : booking.user?.email,
     <>
       <TwoLines top={bookingNumber(booking)} bottom={booking.className} />

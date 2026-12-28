@@ -17,7 +17,7 @@ export const keptOf = ({ totalPrice, refund }) => totalPrice - (refund?.amount ?
 /** Where the money of a cancelled ticket is. */
 export const refundText = ({ refund }) => {
   if (!refund?.amount) return "No money back.";
-  return refund.status === "sent"
-    ? `${money(refund.amount)} sent back to your card.`
-    : `${money(refund.amount)} will be sent back to your card.`;
+  // Fees for changes only come back when the whole trip was cancelled.
+  const total = money(refund.amount + (refund.fees ?? 0));
+  return refund.status === "sent" ? `${total} sent back to your card.` : `${total} will be sent back to your card.`;
 };

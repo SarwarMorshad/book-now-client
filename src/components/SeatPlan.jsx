@@ -106,6 +106,7 @@ const SeatPlan = ({ mode, plan, taken, chosen, max, onChange }) => {
 
   const toggle = (name) => {
     if (chosen.includes(name)) onChange(chosen.filter((other) => other !== name));
+    else if (max === 1) onChange([name]);
     else if (chosen.length < max) {
       const order = sections.flatMap(({ rows }) => rows.flat());
       onChange([...chosen, name].sort((a, b) => order.indexOf(a) - order.indexOf(b)));
