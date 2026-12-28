@@ -10,6 +10,7 @@ import SearchForm from "../../components/SearchForm";
 import Title from "../../components/Title";
 import TravelHero from "../../components/TravelHero";
 import { searchTrips } from "../../services/tickets";
+import { count } from "../../utils/format";
 import { MODES } from "../../utils/modes";
 import { offerText } from "../../utils/trips";
 
@@ -122,10 +123,14 @@ const Tickets = () => {
             onChange={(event) => change("sort", event.target.value)}
           />
         </div>
+        <p role="status" className="sr-only">
+          {tickets.isSuccess && !tickets.isPlaceholderData && `${count(tickets.data.total, "trip")} found`}
+        </p>
         <QueryView query={tickets} loading="Finding trips">
           {({ trips, page, pages, gone }) =>
             trips.length ? (
               <>
+                <h2 className="sr-only">Trips</h2>
                 <TripList trips={trips} />
                 <Pages page={page} total={pages} onChange={(n) => change("page", String(n))} />
               </>

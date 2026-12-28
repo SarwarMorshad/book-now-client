@@ -126,6 +126,12 @@
 .control {
   @apply block min-h-[52px] w-full rounded-control border-[1.5px] border-edge bg-cream px-4 text-[17px] leading-normal text-forest;
 }
+/* Date and time boxes have parts of their own, and the card boxes belong to Stripe. Both hide the usual outline. */
+.control:is([type="date"], [type="time"]):focus,
+.control:has(.StripeElement--focus) {
+  outline: 3px solid theme("colors.copper");
+  outline-offset: 2px;
+}
 .control::placeholder {
   @apply text-mute opacity-100;
 }

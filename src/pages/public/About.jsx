@@ -21,7 +21,7 @@ const Poster = () => (
 const About = () => (
   <PosterLayout poster={<Poster />}>
     <Title>About</Title>
-    <main id="main" tabIndex={-1} className="page !gap-12 outline-none">
+    <div className="page !gap-12">
       <p className="max-w-[46ch] text-2xl leading-[1.4]">
         Book Now puts bus, train, ferry and plane tickets across Europe in one place. You choose your seats, pay by
         card, and your ticket is ready at once.
@@ -55,7 +55,7 @@ const About = () => (
         </a>
         .
       </p>
-    </main>
+    </div>
   </PosterLayout>
 );
 

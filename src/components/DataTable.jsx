@@ -1,3 +1,8 @@
+import { createContext, useContext, useId } from "react";
+
+/** The id of the cell that names the row. */
+const RowName = createContext();
+
 /**
  * `columns`: { label, width, num } in order; `num` lines numbers up on the right.
  * `rows`: { key, cells }. The first cell names the row. `foot` is an optional totals row.
@@ -5,6 +10,7 @@
  * are there because some browsers stop treating a table as one once it is laid out differently.
  */
 const DataTable = ({ label, columns, rows, foot }) => {
+  const id = useId();
   const look = (i) => ({ "data-label": columns[i].label || undefined, className: columns[i].num ? "num" : "" });
   return (
     <div className="table-room">
@@ -21,12 +27,16 @@ const DataTable = ({ label, columns, rows, foot }) => {
         <tbody role="rowgroup">
           {rows.map(({ key, cells: [name, ...cells] }) => (
             <tr key={key} role="row">
-              <th role="rowheader" className="font-semibold">
+              <th id={`${id}-${key}`} role="rowheader" className="font-semibold">
                 {name}
               </th>
               {cells.map((cell, i) => (
                 <td key={i} role="cell" {...look(i + 1)}>
-                  {cell !== "" && <div>{cell}</div>}
+                  {cell !== "" && (
+                    <RowName value={`${id}-${key}`}>
+                      <div>{cell}</div>
+                    </RowName>
+                  )}
                 </td>
               ))}
             </tr>
@@ -56,6 +66,11 @@ export const TwoLines = ({ top, bottom }) => (
   </>
 );
 
-export const Actions = ({ children }) => <div className="row-actions flex flex-wrap justify-end gap-2">{children}</div>;
+/** The buttons of a row. They carry the row's name, so "Cancel trip" also says which trip. */
+export const Actions = ({ children }) => (
+  <div role="group" aria-labelledby={useContext(RowName)} className="row-actions flex flex-wrap justify-end gap-2">
+    {children}
+  </div>
+);
 
 export default DataTable;

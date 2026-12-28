@@ -5,7 +5,7 @@ import Brand from "./Brand";
 const AuthLayout = ({ line, art, children }) => (
   <div className="flex min-h-screen flex-wrap">
     <PhotoPanel src={art} isTall className="min-w-0 flex-[1_1_340px]">
-      <div
+      <header
         className="flex flex-col items-start"
         style={{ gap: "clamp(20px, 6vw, 72px)", padding: "clamp(20px, 4vw, 48px) clamp(16px, 4vw, 48px) 0" }}
       >
@@ -13,7 +13,7 @@ const AuthLayout = ({ line, art, children }) => (
         <p className="t-hero" style={{ fontSize: "clamp(38px, 5.6vw, 72px)" }}>
           {line}
         </p>
-      </div>
+      </header>
     </PhotoPanel>
     <main
       id="main"

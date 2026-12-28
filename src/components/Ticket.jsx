@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { MODES } from "../utils/modes";
 import { shortDay } from "../utils/format";
 import { arrivesText, countriesOf, routeOf } from "../utils/trips";
@@ -8,14 +9,17 @@ import { arrivesText, countriesOf, routeOf } from "../utils/trips";
  */
 const Ticket = ({ trip, kind = "sale", seats, children }) => {
   const mode = MODES[trip?.transportType];
+  const id = useId();
   return (
-    <article className={`ticket ticket-${kind}`}>
+    <article aria-labelledby={id} className={`ticket ticket-${kind}`}>
       <div className="flex w-[88px] shrink-0 flex-col gap-2">
         <p className="t-time">{trip?.departureTime ?? "--:--"}</p>
         <p className="t-small ticket-soft">{shortDay(trip?.departureDate)}</p>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <h3 className="t-route">{routeOf(trip)}</h3>
+        <h3 id={id} className="t-route">
+          {routeOf(trip)}
+        </h3>
         <div className="t-small ticket-soft flex flex-wrap gap-x-[18px] gap-y-1">
           {mode && (
             <span className="inline-flex items-center gap-1.5">
