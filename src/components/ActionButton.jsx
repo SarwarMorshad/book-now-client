@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { errorText } from "../services/api";
+import { focusMain, isFocusLost } from "../utils/focus";
 import Button from "./Button";
 
 /**
@@ -9,6 +10,7 @@ import Button from "./Button";
  * `done` is the message, or makes it from the reply. With `confirm` ({ title, body, yes }) it asks first; `body` is a sentence or its own layout. `after` runs once it worked.
  */
 const ActionButton = ({ run, done, refresh = [], confirm, after, children, ...props }) => {
+  const button = useRef(null);
   const dialog = useRef(null);
   const queryClient = useQueryClient();
   const reload = () => Promise.all(refresh.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
@@ -19,19 +21,33 @@ const ActionButton = ({ run, done, refresh = [], confirm, after, children, ...pr
       if (done) toast.success(typeof done === "function" ? done(reply) : done);
       await reload();
       after?.();
+      keepPlace();
     },
-    onError: (error) => {
+    onError: async (error) => {
       dialog.current?.close();
       toast.error(errorText(error));
       // It often fails because something changed meanwhile, so show how things are now.
-      reload();
+      await reload();
+      keepPlace();
     },
   });
   const start = () => action.mutate();
+  // The button is off while it works, and may be gone afterwards. Either way the keyboard would lose its place.
+  const keepPlace = () =>
+    setTimeout(() => {
+      if (!isFocusLost()) return;
+      if (button.current) button.current.focus();
+      else focusMain();
+    }, 50);
 
   return (
     <>
-      <Button disabled={action.isPending} onClick={confirm ? () => dialog.current.showModal() : start} {...props}>
+      <Button
+        ref={button}
+        disabled={action.isPending}
+        onClick={confirm ? () => dialog.current.showModal() : start}
+        {...props}
+      >
         {children}
       </Button>
       {confirm && (

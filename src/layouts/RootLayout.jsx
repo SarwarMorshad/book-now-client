@@ -1,5 +1,6 @@
 import { Outlet, ScrollRestoration } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
+import PageFocus from "./PageFocus";
 
 const ICON = { primary: "#dda15e", secondary: "#283618" };
 const TOAST = {
@@ -17,6 +18,7 @@ const RootLayout = () => (
     >
       Skip to content
     </a>
+    <PageFocus />
     <Outlet />
     <ScrollRestoration />
     <Toaster position="top-center" toastOptions={TOAST} />

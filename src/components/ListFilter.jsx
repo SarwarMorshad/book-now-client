@@ -1,7 +1,7 @@
 import { Field, Select } from "./Form";
 
-/** The search box and "Show" list above an admin table. */
-const ListFilter = ({ label, text, onText, show, onShow, options }) => (
+/** The search box and "Show" list above an admin table. `found` is how many rows fit, for screen readers. */
+const ListFilter = ({ label, text, onText, show, onShow, options, found }) => (
   <div className="mb-5 flex flex-wrap gap-4">
     <Field
       label={label}
@@ -17,6 +17,9 @@ const ListFilter = ({ label, text, onText, show, onShow, options }) => (
       className="flex-[0_1_220px]"
       onChange={(event) => onShow(event.target.value)}
     />
+    <p role="status" className="sr-only">
+      {found !== undefined && `${found} found`}
+    </p>
   </div>
 );
 
