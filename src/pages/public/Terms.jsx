@@ -67,12 +67,13 @@ const SECTIONS = [
       <p>
         You can change your class, seats, boarding point, and passengers' names and passport numbers until 24 hours
         before the trip leaves. You can also move to another date or time of the same company on the same route, if it
-        leaves more than 24 hours from then. Each time you change a booking costs €3, however many things you change at
-        once. Correcting your phone number is free.
+        leaves more than 24 hours from then. Each kind of change costs €3, also when you make several at once. If a new
+        date or class forces you to take other seats or board somewhere else, that part is free. Correcting your phone
+        number is free.
       </p>
       <p>
         If the new trip or class costs more, you pay the difference too. If it costs less, we give you the difference
-        back, less the €3. The new seats are yours once the change is paid. Until then you keep your old ones.
+        back, less the fees. The new seats are yours once the change is paid. Until then you keep your old ones.
       </p>
       <p>
         You can cancel a paid ticket until the trip leaves. How much you get back is on the{" "}

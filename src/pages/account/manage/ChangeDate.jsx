@@ -47,7 +47,7 @@ const TripCard = ({ option }) => {
 
 /** Whether their seats are free on the new trip, and the seat plan when one is not or they want others. */
 const NewSeats = () => {
-  const { booking, chosen, lost, taken, missing, item, isChecking, isOtherClass } = useChange();
+  const { booking, chosen, kept, lost, taken, missing, item, isChecking, isOtherClass } = useChange();
   const [isOpen, setIsOpen] = useState(false);
   const isTogether = booking.quantity > 1;
 
@@ -56,13 +56,15 @@ const NewSeats = () => {
       const why =
         lost.length > 0 &&
         `${lost.join(" and ")} ${lost.length > 1 ? "are" : "is"} ${lost.some((name) => taken.includes(name)) ? "taken" : "not"} on this trip. `;
-      return `${why || ""}Choose ${count(missing, `more ${item}`)}.`;
+      const isForced = kept.length < booking.quantity && kept.every((name) => chosen.includes(name));
+      const free = isForced ? " This costs no extra fee." : "";
+      return `${why || ""}Choose ${count(missing, `more ${item}`)}.${free}`;
     }
     if (isOtherClass || chosen.some((name) => !booking.selectedSeats.includes(name))) {
       return placesOf({ selectedSeats: chosen, item });
     }
     const names = chosen.length > 2 ? `Your ${item}s` : chosen.join(" and ");
-    return `${names} ${isTogether ? "are" : "is"} free on this trip too, so you keep ${isTogether ? "them" : "it"}.`;
+    return `${names} ${isTogether ? "are" : "is"} free on this trip too, so you keep ${isTogether ? "them" : "it"}. Other ${item}s cost ${money(booking.changeFee)} extra.`;
   };
 
   // Stays open while someone changes the seats, also when they have enough again.

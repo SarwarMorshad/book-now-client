@@ -6,7 +6,7 @@ export const minus = (a, b) => (cents(a) - cents(b)) / 100;
 export const priceFor = (price, quantity) => cents(price * quantity) / 100;
 
 const LEAST = 0.5; // Stripe takes no smaller payment.
-/** The fee for a change that also changes the price. Same rule as on the server: services/changeRules.js. */
+/** The fee for all kinds of change together, when the price changes too. Same rule as on the server: services/changeRules.js. */
 export const feeWith = (fee, difference) => {
   const due = fee + difference;
   return due > 0 && due < LEAST ? -difference : fee;
