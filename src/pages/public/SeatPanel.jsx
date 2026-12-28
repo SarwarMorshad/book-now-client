@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../auth/AuthContext";
 import Button from "../../components/Button";
 import ClassPicker from "../../components/ClassPicker";
 import QueryView from "../../components/QueryView";
 import SeatPlan from "../../components/SeatPlan";
-import { getSeatPlan } from "../../services/tickets";
 import { count, money } from "../../utils/format";
 import { placesOf } from "../../utils/seats";
 import { hasLeft } from "../../utils/trips";
@@ -33,8 +31,12 @@ const ContinueButton = ({ trip, plan, seats }) => {
 };
 
 /** What is chosen so far. It stays at the bottom of the screen while people look through the seats. */
-const Choice = ({ trip, plan, seats }) => (
+const Choice = ({ trip, plan, seats, lost, isSoldOut }) => (
   <div className="on-dark sticky bottom-0 z-10 -mx-7 -mb-7 rounded-b-panel bg-forest px-7 py-4 text-cream max-[420px]:-mx-4 max-[420px]:-mb-4 max-[420px]:px-4">
+    <p role="status" className={lost.length ? "mb-3 font-semibold text-sand" : "sr-only"}>
+      {lost.length > 0 &&
+        `${placesOf({ selectedSeats: lost, item: plan.item })} ${lost.length > 1 ? "are" : "is"} no longer free.`}
+    </p>
     <p aria-live="polite" className="sr-only">
       {seats.length > 0 &&
         `${placesOf({ selectedSeats: seats, item: plan.item })}, ${money(seats.length * plan.price)}`}
@@ -63,7 +65,9 @@ const Choice = ({ trip, plan, seats }) => (
       </>
     ) : (
       <p className="py-2 font-semibold">
-        Choose your {plan.item}s, {money(plan.price)} each
+        {isSoldOut
+          ? `${plan.name} is sold out now. Choose another class.`
+          : `Choose your ${plan.item}s, ${money(plan.price)} each`}
       </p>
     )}
   </div>
@@ -71,19 +75,34 @@ const Choice = ({ trip, plan, seats }) => (
 
 const Chooser = ({ trip, classes, taken }) => {
   const [params] = useSearchParams();
-  const open = trip.classes.filter(({ free }) => free);
-  const [picked, setPicked] = useState(params.get("class"));
+  // Starts on the cheapest class that has room. After that only the person changes it, even if it sells out.
+  const [picked, setPicked] = useState(() => {
+    const open = trip.classes.filter(({ free }) => free);
+    const wanted = open.find(({ key }) => key === params.get("class"));
+    return (wanted ?? open.reduce((a, b) => (b.price < a.price ? b : a))).key;
+  });
   const [chosen, setChosen] = useState(() => params.get("seats")?.split(",") ?? []);
+  const [lost, setLost] = useState([]);
 
-  // Starts on the cheapest class that has room.
-  const kind = open.find(({ key }) => key === picked) ?? open.reduce((a, b) => (b.price < a.price ? b : a));
+  // Someone else took a chosen seat. It leaves the choice for good, and the person is told.
+  const gone = chosen.filter((name) => taken.includes(name));
+  if (gone.length) {
+    setLost(gone);
+    setChosen(chosen.filter((name) => !taken.includes(name)));
+  }
+
+  const kind = trip.classes.find(({ key }) => key === picked) ?? trip.classes[0];
   const plan = classes.find(({ key }) => key === kind.key);
   const names = plan.sections.flatMap(({ rows }) => rows.flat());
-  const seats = chosen.filter((name) => names.includes(name) && !taken.includes(name)).slice(0, MOST_SEATS);
+  const seats = chosen.filter((name) => names.includes(name)).slice(0, MOST_SEATS);
 
+  const choose = (next) => {
+    setChosen(next);
+    setLost([]);
+  };
   const pick = (key) => {
     setPicked(key);
-    setChosen([]);
+    choose([]);
   };
 
   return (
@@ -99,28 +118,23 @@ const Chooser = ({ trip, classes, taken }) => {
         taken={taken}
         chosen={seats}
         max={MOST_SEATS}
-        onChange={setChosen}
+        onChange={choose}
       />
-      <Choice trip={trip} plan={plan} seats={seats} />
+      <Choice trip={trip} plan={plan} seats={seats} lost={lost} isSoldOut={!kind.free} />
     </>
   );
 };
 
-const whyClosed = (trip) => {
+const whyClosed = (trip, isOffSale) => {
   if (hasLeft(trip)) return "This trip has left";
+  if (isOffSale) return "This trip is no longer on sale";
   if (trip.isClosed) return "The vendor has stopped selling this trip";
   return trip.quantity < 1 ? "No seats left" : "";
 };
 
-/** Where people choose a class and their seats. `similar` is the address of other trips on this route. */
-const SeatPanel = ({ trip, similar }) => {
-  const closed = whyClosed(trip);
-  const plan = useQuery({
-    queryKey: ["seats", trip._id],
-    queryFn: () => getSeatPlan(trip._id),
-    staleTime: 0,
-    enabled: !closed,
-  });
+/** Where people choose a class and their seats. `seats` is the query for the seat map, and `similar` is the address of other trips on this route. */
+const SeatPanel = ({ trip, seats, isOffSale, similar }) => {
+  const closed = whyClosed(trip, isOffSale);
 
   if (closed) {
     return (
@@ -131,11 +145,9 @@ const SeatPanel = ({ trip, similar }) => {
       </>
     );
   }
-  return (
-    <QueryView query={plan} loading="Loading seats">
-      {(data) => <Chooser trip={trip} {...data} />}
-    </QueryView>
-  );
+  // When one refresh fails, the last seat map stays until the next one works.
+  if (seats.data) return <Chooser trip={trip} {...seats.data} />;
+  return <QueryView query={seats} loading="Loading seats" />;
 };
 
 export default SeatPanel;

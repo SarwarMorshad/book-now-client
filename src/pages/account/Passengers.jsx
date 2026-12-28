@@ -7,9 +7,11 @@ import { Field, FormError } from "../../components/Form";
 import OrderSummary from "../../components/OrderSummary";
 import QueryView from "../../components/QueryView";
 import Title from "../../components/Title";
+import { useSeats } from "../../hooks/useSeats";
 import { errorText } from "../../services/api";
 import { createBooking } from "../../services/bookings";
-import { getTicket } from "../../services/tickets";
+import { tripQuery } from "../../services/tripQueries";
+import { placesOf } from "../../utils/seats";
 
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 // Kept in this browser only, so the next booking can start with it.
@@ -39,6 +41,23 @@ const BoardingChoice = ({ points, value, onChange }) => (
     </div>
   </fieldset>
 );
+
+/** Says it early when someone else takes a chosen seat, so nobody fills in the form for nothing. */
+const LostSeats = ({ trip, kind, seats }) => {
+  const taken = useSeats(trip).seats.data?.taken ?? [];
+  const lost = seats.filter((name) => taken.includes(name));
+  if (!lost.length) return null;
+  const left = seats.filter((name) => !lost.includes(name));
+  const search = new URLSearchParams({ class: kind.key, ...(left.length && { seats: left.join(",") }) });
+  return (
+    <FormError>
+      {placesOf({ selectedSeats: lost, item: kind.item })} {lost.length > 1 ? "are" : "is"} no longer free.{" "}
+      <Link to={`/tickets/${trip._id}?${search}`} className="link">
+        Choose other {kind.item}s
+      </Link>
+    </FormError>
+  );
+};
 
 const PassengerForm = ({ trip, kind, seats, boarding, setBoarding }) => {
   const { user } = useAuth();
@@ -90,6 +109,8 @@ const PassengerForm = ({ trip, kind, seats, boarding, setBoarding }) => {
           </p>
         )}
       </div>
+      {/* Only before the booking goes out. After that these are the seats of this person, or the message below says why not. */}
+      {book.isIdle && <LostSeats trip={trip} kind={kind} seats={seats} />}
       {seats.map((seat, i) => (
         <fieldset key={seat} className="flex flex-col gap-4 border-t-2 border-dashed border-edge pt-5">
           <legend className="float-left mb-1 font-display text-2xl">
@@ -160,7 +181,7 @@ const PassengerForm = ({ trip, kind, seats, boarding, setBoarding }) => {
 const Passengers = () => {
   const { ticketId } = useParams();
   const [params] = useSearchParams();
-  const trip = useQuery({ queryKey: ["ticket", ticketId], queryFn: () => getTicket(ticketId) });
+  const trip = useQuery(tripQuery(ticketId));
   const seats = params.get("seats")?.split(",").filter(Boolean).slice(0, 10) ?? [];
   // With one place to board there is nothing to choose, so it is taken as the choice.
   const [picked, setBoarding] = useState("");

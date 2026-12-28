@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { TbCheck } from "react-icons/tb";
 import QueryView from "../../components/QueryView";
 import Title from "../../components/Title";
-import { getTicket } from "../../services/tickets";
+import { useSeats } from "../../hooks/useSeats";
+import { tripQuery } from "../../services/tripQueries";
 import { longDay } from "../../utils/format";
 import { MODES } from "../../utils/modes";
 import { priceOf } from "../../utils/seats";
@@ -35,7 +36,8 @@ const Photo = ({ trip }) => {
   );
 };
 
-const TripDetails = ({ trip }) => {
+const TripDetails = ({ trip: loaded }) => {
+  const { trip, seats, isOffSale } = useSeats(loaded);
   const arrival = arrivalOf(trip);
   return (
     <div className="page !flex-row flex-wrap items-start justify-between !gap-12">
@@ -115,7 +117,12 @@ const TripDetails = ({ trip }) => {
         aria-label="Seats"
         className="flex min-w-0 flex-[0_1_400px] flex-col gap-5 rounded-panel bg-panel p-7 max-[820px]:flex-[1_1_100%] max-[420px]:p-4"
       >
-        <SeatPanel trip={trip} similar={searchFor(trip.fromLocation, trip.toLocation)} />
+        <SeatPanel
+          trip={trip}
+          seats={seats}
+          isOffSale={isOffSale}
+          similar={searchFor(trip.fromLocation, trip.toLocation)}
+        />
       </section>
     </div>
   );
@@ -123,7 +130,7 @@ const TripDetails = ({ trip }) => {
 
 const Trip = () => {
   const { ticketId } = useParams();
-  const trip = useQuery({ queryKey: ["ticket", ticketId], queryFn: () => getTicket(ticketId) });
+  const trip = useQuery(tripQuery(ticketId));
   if (trip.isSuccess) return <TripDetails trip={trip.data} />;
   return (
     <div className="page">
