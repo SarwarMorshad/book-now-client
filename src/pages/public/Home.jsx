@@ -9,16 +9,9 @@ import SearchForm from "../../components/SearchForm";
 import SellBanner from "../../components/SellBanner";
 import Title from "../../components/Title";
 import PosterLayout from "../../layouts/PosterLayout";
-import { getTickets } from "../../services/tickets";
+import { getHomeTrips } from "../../services/tickets";
 import { MODES } from "../../utils/modes";
-import { byDeparture, hasLeft, offerOf } from "../../utils/trips";
-
-/** Trips an admin put on the home page, or the next four to leave when there are none. */
-const tripsForHome = (trips) => {
-  const coming = trips.filter((trip) => !hasLeft(trip) && trip.quantity > 0).sort(byDeparture);
-  const picked = coming.filter((trip) => trip.isAdvertised);
-  return picked.length ? picked : coming.slice(0, 4);
-};
+import { offerText } from "../../utils/trips";
 
 const Hero = () => (
   <div className="hero on-dark">
@@ -32,7 +25,7 @@ const Hero = () => (
   </div>
 );
 
-const WaysToTravel = ({ trips }) => (
+const WaysToTravel = ({ offers }) => (
   <ul className="grid grid-cols-2 gap-x-4 gap-y-4 min-[821px]:grid-cols-4">
     {Object.keys(MODES).map((mode) => {
       const { label, Icon } = MODES[mode];
@@ -42,9 +35,7 @@ const WaysToTravel = ({ trips }) => (
             <Icon size={34} strokeWidth={1.5} aria-hidden className="shrink-0 text-copper" />
             <span>
               <span className="t-h2 block !leading-[34px] underline-offset-4 group-hover:underline">{label}</span>
-              <span className="t-small mt-1 block min-h-[21px] text-mute">
-                {offerOf(trips.filter((trip) => trip.transportType === mode))}
-              </span>
+              <span className="t-small mt-1 block min-h-[21px] text-mute">{offerText(offers[mode])}</span>
             </span>
           </Link>
         </li>
@@ -54,13 +45,12 @@ const WaysToTravel = ({ trips }) => (
 );
 
 const LeavingSoon = ({ trips }) => {
-  const shown = tripsForHome(trips);
-  if (!shown.length) {
+  if (!trips.length) {
     return <Notice title="No trips on sale right now">Vendors add new trips often. Look again soon.</Notice>;
   }
   return (
     <div className="flex flex-col gap-3">
-      {shown.map((trip) => (
+      {trips.map((trip) => (
         <SaleTicket key={trip._id} trip={trip} />
       ))}
     </div>
@@ -68,7 +58,7 @@ const LeavingSoon = ({ trips }) => {
 };
 
 const Home = () => {
-  const tickets = useQuery({ queryKey: ["tickets"], queryFn: getTickets });
+  const home = useQuery({ queryKey: ["tickets", "home"], queryFn: getHomeTrips });
   return (
     <PosterLayout poster={<Hero />}>
       <Title />
@@ -80,7 +70,7 @@ const Home = () => {
         </div>
 
         <section aria-label="Ways to travel" className="wrap pt-10">
-          <WaysToTravel trips={tickets.data ?? []} />
+          <WaysToTravel offers={home.data?.offers ?? {}} />
         </section>
 
         <section
@@ -93,8 +83,8 @@ const Home = () => {
               See all tickets
             </Link>
           </div>
-          <QueryView query={tickets} loading="Finding trips">
-            {(trips) => <LeavingSoon trips={trips} />}
+          <QueryView query={home} loading="Finding trips">
+            {({ trips }) => <LeavingSoon trips={trips} />}
           </QueryView>
         </section>
 

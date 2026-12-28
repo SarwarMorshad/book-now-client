@@ -1,14 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
 import ActionButton from "../../components/ActionButton";
 import DataTable, { TwoLines } from "../../components/DataTable";
 import ListFilter from "../../components/ListFilter";
 import Notice from "../../components/Notice";
 import Phone from "../../components/Phone";
+import Pages from "../../components/Pages";
 import QueryView from "../../components/QueryView";
 import { BookingStatus } from "../../components/Status";
-import { useListFilter } from "../../hooks/useListFilter";
+import { usePagedList } from "../../hooks/usePagedList";
 import DashboardHeading from "../../layouts/DashboardHeading";
-import { getAllBookings, sendRefunds } from "../../services/admin";
+import { getBookingPage, sendRefunds } from "../../services/admin";
 import { count, money, onDate } from "../../utils/format";
 import { seatsOf } from "../../utils/seats";
 import { bookingNumber, routeOf } from "../../utils/trips";
@@ -29,28 +29,13 @@ const SHOW = [
   ["waiting", "Refund waiting"],
   ["unpaid", "Not paid"],
 ];
-const is =
-  (...statuses) =>
-  (booking) =>
-    statuses.includes(booking.status);
-const TESTS = {
-  held: is("held"),
-  paid: is("paid"),
-  refunded: is("ticketCancelled", "refunded"),
-  waiting: (booking) => booking.refund?.status === "waiting",
-  unpaid: is("expired", "cancelled"),
-};
-const textOf = ({ user, ticket, ...booking }) =>
-  [bookingNumber(booking), user?.name, user?.email, routeOf(ticket), ticket?.vendorName].join(" ");
-
 const noteFor = (booking) => {
-  if (TESTS.waiting(booking)) return "Refund waiting";
+  if (booking.refund?.status === "waiting") return "Refund waiting";
   return booking.cancelledBy && `By the ${booking.cancelledBy}`;
 };
 
 /** Stripe did not take these the first time. Sending again never pays anyone twice. */
-const WaitingRefunds = ({ bookings }) => {
-  const waiting = bookings.filter(TESTS.waiting).length;
+const WaitingRefunds = ({ waiting }) => {
   if (!waiting) return null;
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-lg bg-sand p-5">
@@ -87,20 +72,22 @@ const rowFor = (booking) => ({
 });
 
 const Bookings = () => {
-  const bookings = useQuery({ queryKey: ["all-bookings"], queryFn: getAllBookings });
-  const { controls, apply } = useListFilter(textOf, TESTS);
+  const { query, controls, pages } = usePagedList("all-bookings", getBookingPage);
   return (
     <>
       <DashboardHeading title="Bookings">Every booking, newest first.</DashboardHeading>
-      {bookings.isSuccess && <WaitingRefunds bookings={bookings.data} />}
+      {query.isSuccess && <WaitingRefunds waiting={query.data.waitingRefunds} />}
       <ListFilter label="Find a booking number or name" options={SHOW} {...controls} />
-      <QueryView query={bookings} loading="Loading bookings">
-        {(list) => {
-          const shown = apply(list);
-          if (!shown.length) return <Notice title="No bookings here">Try another search or show all bookings.</Notice>;
-          return <DataTable label="All bookings" columns={COLUMNS} rows={shown.map(rowFor)} />;
-        }}
+      <QueryView query={query} loading="Loading bookings">
+        {({ bookings }) =>
+          bookings.length ? (
+            <DataTable label="All bookings" columns={COLUMNS} rows={bookings.map(rowFor)} />
+          ) : (
+            <Notice title="No bookings here">Try another search or show all bookings.</Notice>
+          )
+        }
       </QueryView>
+      <Pages {...pages} />
     </>
   );
 };

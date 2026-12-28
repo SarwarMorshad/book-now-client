@@ -6,7 +6,7 @@ const Pages = ({ page, total, onChange }) => {
   const start = Math.max(1, Math.min(page - 2, total - 4));
   const numbers = Array.from({ length: Math.min(5, total) }, (_, i) => start + i);
   return (
-    <nav aria-label="Pages" className="flex flex-wrap items-center gap-2">
+    <nav aria-label="Pages" className="mt-4 flex flex-wrap items-center gap-2">
       {numbers.map((n) => (
         <Button
           key={n}
