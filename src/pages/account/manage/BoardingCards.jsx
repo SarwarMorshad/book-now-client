@@ -1,4 +1,4 @@
-import RadioCard, { RadioCards } from "../../../components/RadioCard";
+import ChoiceCard, { ChoiceCards } from "../../../components/ChoiceCard";
 import { useChange } from "../../../hooks/useChange";
 
 /** The places where someone can get on the trip they want. */
@@ -6,9 +6,9 @@ const BoardingCards = () => {
   const { booking, points, boardingPoint, isMoving, chooseBoarding } = useChange();
   const isNow = (place) => !isMoving && place === booking.boardingPoint?.place;
   return (
-    <RadioCards aria-label="Where you board">
+    <ChoiceCards aria-label="Where you board">
       {points.map(({ place, time }) => (
-        <RadioCard
+        <ChoiceCard
           key={place}
           name="boarding"
           title={place}
@@ -18,7 +18,7 @@ const BoardingCards = () => {
           onChange={() => chooseBoarding(place)}
         />
       ))}
-    </RadioCards>
+    </ChoiceCards>
   );
 };
 

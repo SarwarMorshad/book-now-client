@@ -76,7 +76,8 @@ const SECTIONS = [
         back, less the fees. The new seats are yours once the change is paid. Until then you keep your old ones.
       </p>
       <p>
-        You can cancel a paid ticket until the trip leaves. How much you get back is on the{" "}
+        You can cancel a paid ticket, or only some of its passengers, until the trip leaves. How much you get back is on
+        the{" "}
         <Link to="/refunds" className="link">
           Refunds
         </Link>{" "}

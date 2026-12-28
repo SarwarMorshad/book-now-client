@@ -26,7 +26,14 @@ const PaymentTable = ({ payments }) => (
     rows={payments.map((payment) => ({
       key: payment._id,
       cells: [
-        payment.isChange ? <TwoLines top={payment.ticketTitle} bottom="Change to your booking" /> : payment.ticketTitle,
+        payment.isChange ? (
+          <TwoLines
+            top={payment.ticketTitle}
+            bottom={payment.isCancelled ? "Cancelled seats" : "Change to your booking"}
+          />
+        ) : (
+          payment.ticketTitle
+        ),
         bookingNumber({ _id: payment.bookingId }),
         onDate(payment.createdAt),
         <span className="break-all">{payment.paymentIntentId}</span>,

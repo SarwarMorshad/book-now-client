@@ -13,6 +13,7 @@ import Title from "../../components/Title";
 import { getMyBookings } from "../../services/bookings";
 import { onDate } from "../../utils/format";
 import { isTripCancelled, refundText } from "../../utils/refunds";
+import { placesOf } from "../../utils/seats";
 import { bookingNumber } from "../../utils/trips";
 
 /** What has happened to a booking, and what comes next: [icon, title, note, still to come]. */
@@ -29,7 +30,11 @@ const stepsFor = (booking) => {
     return [
       chosen,
       [TbCircleCheck, "Paid", onDate(paidAt ?? updatedAt)],
-      ...(booking.changes ?? []).map((change) => [TbCircleCheck, "Changed", onDate(change.paidAt)]),
+      ...(booking.changes ?? []).map((change) => [
+        TbCircleCheck,
+        change.cancelled ? `${placesOf({ ...booking, selectedSeats: change.cancelled })} cancelled` : "Changed",
+        onDate(change.paidAt),
+      ]),
       [TbCircleCheck, "Ticket ready", "Open it and show it when you board."],
     ];
   }

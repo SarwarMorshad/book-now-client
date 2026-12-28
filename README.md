@@ -23,7 +23,7 @@ This is a personal project, not a real shop. The trips are examples and payments
 - Pay by card within 15 minutes, while the seats are held.
 - Get a ticket with a QR code, to print or keep on a phone.
 - Change a paid booking until 24 hours before it leaves: date, class, seats, boarding point or names, for €3 per kind of change and the price difference.
-- Cancel a ticket. The refund depends on how early it is.
+- Cancel a ticket, or only some of its passengers. The refund depends on how early it is.
 
 **Vendors**
 
