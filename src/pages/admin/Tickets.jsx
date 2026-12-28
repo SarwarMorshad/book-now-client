@@ -1,16 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
 import ActionButton from "../../components/ActionButton";
 import CancelTrip from "../../components/CancelTrip";
 import ClassPrices from "../../components/ClassPrices";
 import DataTable, { Actions, TwoLines } from "../../components/DataTable";
 import ListFilter from "../../components/ListFilter";
 import Notice from "../../components/Notice";
+import Pages from "../../components/Pages";
 import QueryView from "../../components/QueryView";
 import { TicketStatus } from "../../components/Status";
 import TripCell from "../../components/TripCell";
-import { useListFilter } from "../../hooks/useListFilter";
+import { usePagedList } from "../../hooks/usePagedList";
 import DashboardHeading from "../../layouts/DashboardHeading";
-import { approveTicket, cancelAnyTrip, getAllTickets, rejectTicket, toggleOnHome } from "../../services/admin";
+import { approveTicket, cancelAnyTrip, getTicketPage, rejectTicket, toggleOnHome } from "../../services/admin";
 import { hasLeft, routeOf } from "../../utils/trips";
 
 const COLUMNS = [
@@ -29,16 +29,13 @@ const SHOW = [
   ["home", "On the home page"],
 ];
 const is = (status) => (ticket) => ticket.verificationStatus === status;
-const TESTS = {
+const IS = {
   pending: is("pending"),
   approved: is("approved"),
   rejected: is("rejected"),
   cancelled: is("cancelled"),
-  home: (ticket) => ticket.isAdvertised,
 };
 const REFRESH = ["admin-tickets", "tickets"];
-const textOf = (ticket) => `${routeOf(ticket)} ${ticket.title} ${ticket.vendorName} ${ticket.vendorEmail}`;
-
 const HomePageButton = ({ ticket }) => (
   <ActionButton
     variant="quiet"
@@ -82,10 +79,10 @@ const rowFor = (ticket) => ({
     <ClassPrices classes={ticket.classes} />,
     <TicketStatus status={ticket.verificationStatus} />,
     <Actions>
-      {TESTS.pending(ticket) && <RejectButton ticket={ticket} />}
-      {TESTS.approved(ticket) && <HomePageButton ticket={ticket} />}
-      {(TESTS.pending(ticket) || TESTS.rejected(ticket)) && <ApproveButton ticket={ticket} />}
-      {ticket.isBooked && !TESTS.cancelled(ticket) && !hasLeft(ticket) && (
+      {IS.pending(ticket) && <RejectButton ticket={ticket} />}
+      {IS.approved(ticket) && <HomePageButton ticket={ticket} />}
+      {(IS.pending(ticket) || IS.rejected(ticket)) && <ApproveButton ticket={ticket} />}
+      {ticket.isBooked && !IS.cancelled(ticket) && !hasLeft(ticket) && (
         <CancelTrip ticket={ticket} run={cancelAnyTrip} refresh={[...REFRESH, "all-bookings"]} />
       )}
     </Actions>,
@@ -98,23 +95,23 @@ const headline = (waiting) => {
 };
 
 const Tickets = () => {
-  const tickets = useQuery({ queryKey: ["admin-tickets"], queryFn: getAllTickets });
-  const { controls, apply } = useListFilter(textOf, TESTS);
+  const { query, controls, pages } = usePagedList("admin-tickets", getTicketPage);
   return (
     <>
       <DashboardHeading title="Tickets">
-        {tickets.isSuccess
-          ? headline(tickets.data.filter(TESTS.pending).length)
-          : "Check tickets before they go on sale."}
+        {query.isSuccess ? headline(query.data.waiting) : "Check tickets before they go on sale."}
       </DashboardHeading>
       <ListFilter label="Find a trip or vendor" options={SHOW} {...controls} />
-      <QueryView query={tickets} loading="Loading tickets">
-        {(list) => {
-          const shown = apply(list).sort((a, b) => TESTS.pending(b) - TESTS.pending(a));
-          if (!shown.length) return <Notice title="No tickets here">Try another search or show all tickets.</Notice>;
-          return <DataTable label="Tickets" columns={COLUMNS} rows={shown.map(rowFor)} />;
-        }}
+      <QueryView query={query} loading="Loading tickets">
+        {({ tickets }) =>
+          tickets.length ? (
+            <DataTable label="Tickets" columns={COLUMNS} rows={tickets.map(rowFor)} />
+          ) : (
+            <Notice title="No tickets here">Try another search or show all tickets.</Notice>
+          )
+        }
       </QueryView>
+      <Pages {...pages} />
     </>
   );
 };

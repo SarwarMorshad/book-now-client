@@ -1,13 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../auth/AuthContext";
 import ActionButton from "../../components/ActionButton";
 import DataTable, { Actions, TwoLines } from "../../components/DataTable";
 import ListFilter from "../../components/ListFilter";
 import Notice from "../../components/Notice";
+import Pages from "../../components/Pages";
 import QueryView from "../../components/QueryView";
-import { useListFilter } from "../../hooks/useListFilter";
+import { usePagedList } from "../../hooks/usePagedList";
 import DashboardHeading from "../../layouts/DashboardHeading";
-import { blockVendor, getPeople, setRole, unblockVendor } from "../../services/admin";
+import { blockVendor, getPeoplePage, setRole, unblockVendor } from "../../services/admin";
 import { onDate } from "../../utils/format";
 
 const COLUMNS = [
@@ -23,8 +23,6 @@ const SHOW = [
   ["admin", "Admins"],
   ["blocked", "Blocked"],
 ];
-const is = (role) => (person) => person.role === role;
-const TESTS = { user: is("user"), vendor: is("vendor"), admin: is("admin"), blocked: (person) => person.isFraud };
 const ROLES = {
   user: { name: "a traveller", short: "traveller", can: "Buy tickets", result: "They can only buy tickets." },
   vendor: {
@@ -45,7 +43,6 @@ const canDo = (person) => {
   if (person.isFraud) return "Blocked";
   return person.isSuperAdmin ? "Super admin" : ROLES[person.role]?.can;
 };
-const textOf = (person) => `${person.name} ${person.email}`;
 
 const RoleButton = ({ person, role }) => {
   const { name, short, result } = ROLES[role];
@@ -117,8 +114,7 @@ const PersonActions = ({ person, me }) => {
 
 const People = () => {
   const { user } = useAuth();
-  const people = useQuery({ queryKey: ["people"], queryFn: getPeople });
-  const { controls, apply } = useListFilter(textOf, TESTS);
+  const { query, controls, pages } = usePagedList("people", getPeoplePage);
   const rowFor = (person) => ({
     key: person._id,
     cells: [
@@ -135,13 +131,16 @@ const People = () => {
     <>
       <DashboardHeading title="People">Change what someone can do, or block a vendor who cheats.</DashboardHeading>
       <ListFilter label="Find a name or email" options={SHOW} {...controls} />
-      <QueryView query={people} loading="Loading people">
-        {(list) => {
-          const shown = apply(list);
-          if (!shown.length) return <Notice title="No one here">Try another search or show everyone.</Notice>;
-          return <DataTable label="People" columns={COLUMNS} rows={shown.map(rowFor)} />;
-        }}
+      <QueryView query={query} loading="Loading people">
+        {({ users }) =>
+          users.length ? (
+            <DataTable label="People" columns={COLUMNS} rows={users.map(rowFor)} />
+          ) : (
+            <Notice title="No one here">Try another search or show everyone.</Notice>
+          )
+        }
       </QueryView>
+      <Pages {...pages} />
     </>
   );
 };
