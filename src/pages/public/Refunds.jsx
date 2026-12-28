@@ -11,7 +11,10 @@ const SECTIONS = [
         We count from the time the trip leaves, by the local time there. The vendor keeps the part you don't get back.
         Once the trip has left, a ticket can't be cancelled.
       </p>
-      <p>The €3 fee for changing a booking is not given back when you cancel.</p>
+      <p>
+        If you changed your booking, this is a part of the price of the ticket you have now. The €3 fees for changes are
+        not given back when you cancel.
+      </p>
     </>,
   ],
   [
@@ -32,6 +35,12 @@ const SECTIONS = [
         ]}
       />
     </>,
+  ],
+  [
+    "When you change to a cheaper trip",
+    <p>
+      You get the price difference back, less the €3 fee for each kind of change. You see the amount before you confirm.
+    </p>,
   ],
   [
     "When a trip is cancelled",

@@ -30,7 +30,9 @@ const SHOW = [
   ["unpaid", "Not paid"],
 ];
 const noteFor = (booking) => {
-  if (booking.refund?.status === "waiting") return "Refund waiting";
+  const changes = booking.changes ?? [];
+  if ([booking.refund, ...changes.map(({ back }) => back)].some((refund) => refund?.status === "waiting"))
+    return "Refund waiting";
   return booking.cancelledBy && `By the ${booking.cancelledBy}`;
 };
 

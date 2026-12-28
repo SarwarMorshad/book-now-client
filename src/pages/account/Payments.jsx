@@ -26,11 +26,11 @@ const PaymentTable = ({ payments }) => (
     rows={payments.map((payment) => ({
       key: payment._id,
       cells: [
-        payment.isChange ? <TwoLines top={payment.ticketTitle} bottom="Fee for a change" /> : payment.ticketTitle,
+        payment.isChange ? <TwoLines top={payment.ticketTitle} bottom="Change to your booking" /> : payment.ticketTitle,
         bookingNumber({ _id: payment.bookingId }),
         onDate(payment.createdAt),
         <span className="break-all">{payment.paymentIntentId}</span>,
-        money(payment.amount),
+        payment.amount ? money(payment.amount) : "",
         payment.refund?.amount ? money(payment.refund.amount) : "",
       ],
     }))}
