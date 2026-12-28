@@ -8,6 +8,7 @@ import Notice from "../../components/Notice";
 import QueryView from "../../components/QueryView";
 import Title from "../../components/Title";
 import { getTimetable } from "../../services/tickets";
+import { loadsTrip } from "../../services/tripQueries";
 import { longDay } from "../../utils/format";
 import { MODES } from "../../utils/modes";
 import { priceOf } from "../../utils/seats";
@@ -41,6 +42,7 @@ const rowFor = (trip) => ({
     priceOf(trip),
     <Button
       to={`/tickets/${trip._id}`}
+      {...loadsTrip(trip._id)}
       variant="quiet"
       small
       aria-label={`Seats to ${trip.toLocation}, ${trip.departureTime}`}
