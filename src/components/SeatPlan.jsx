@@ -2,6 +2,7 @@ import { useId, useRef, useState } from "react";
 
 const FREE = "border-edge bg-cream hover:bg-panel";
 const YOURS = "border-forest bg-sand";
+const ACTIVE = "border-forest bg-forest text-cream";
 const TAKEN = "cursor-not-allowed border-sunk bg-sunk text-mute line-through";
 
 // The outline shows what you are sitting in, with the front at the top.
@@ -19,19 +20,19 @@ const Key = ({ look, children }) => (
   </span>
 );
 
-const Place = ({ name, item, isTaken, isYours, isStop, onFocus, onClick }) => (
+const Place = ({ name, item, owner, isTaken, look, isStop, onFocus, onClick }) => (
   <button
     type="button"
     data-place={name}
     tabIndex={isStop ? 0 : -1}
     onFocus={onFocus}
     disabled={isTaken}
-    aria-pressed={isYours}
-    aria-label={`${item === "cabin" ? "Cabin" : "Seat"} ${name}${isTaken ? ", taken" : ""}`}
+    aria-pressed={look !== FREE && !isTaken}
+    aria-label={`${item === "cabin" ? "Cabin" : "Seat"} ${name}${isTaken ? ", taken" : owner ? `, ${owner}` : ""}`}
     onClick={onClick}
     className={`h-11 w-full scroll-mb-48 border-2 text-base font-semibold max-[420px]:h-10 max-[420px]:text-sm ${
       item === "cabin" ? "rounded-md" : "rounded-[4px_4px_10px_10px]"
-    } ${isTaken ? TAKEN : isYours ? YOURS : FREE}`}
+    } ${isTaken ? TAKEN : look}`}
   >
     {name}
   </button>
@@ -79,23 +80,34 @@ const nextPlace = (rows, isFree, from, key) => {
   return undefined;
 };
 
-/** The seats or cabins of one class, as the server drew them. `taken` and `chosen` are lists of names. */
-const SeatPlan = ({ mode, plan, taken, chosen, max, onChange }) => {
+const partOf = (sections, names) => sections.findIndex(({ rows }) => rows.flat().some((name) => names.includes(name)));
+
+/**
+ * The seats or cabins of one class, as the server drew them. `taken` and `chosen` are lists of names. `active` is the
+ * one that the next press moves, when people change their seats, and `owners` says whose each chosen one is.
+ */
+const SeatPlan = ({ mode, plan, taken, chosen, active, activeLabel, chosenLabel = "Yours", owners, onPress }) => {
   const { sections, item } = plan;
   const isFree = (name) => !taken.includes(name);
   const freeIn = ({ rows }) => rows.flat().filter((name) => name && isFree(name)).length;
   // Opens on the part with the chosen seats, or the first one that still has room.
   const [current, setCurrent] = useState(() => {
-    const picked = sections.findIndex(({ rows }) => rows.flat().some((name) => chosen.includes(name)));
+    const picked = partOf(sections, active ? [active] : chosen);
     return Math.max(0, picked >= 0 ? picked : sections.findIndex(freeIn));
   });
+  // Follows to the part of the active seat, for example when it is someone else's turn.
+  const [followed, setFollowed] = useState(active);
+  if (active !== followed) {
+    setFollowed(active);
+    if (active) setCurrent(Math.max(0, partOf(sections, [active])));
+  }
   const section = sections[current];
   // Tab stops once in the plan, and the arrow keys move inside it. Otherwise it takes 50 presses to get past.
   const id = useId();
   const grid = useRef(null);
   const [last, setLast] = useState(null);
   const free = section.rows.flat().filter((name) => name && isFree(name));
-  const stop = free.includes(last) ? last : (free.find((name) => chosen.includes(name)) ?? free[0]);
+  const stop = free.includes(last) ? last : (free.find((name) => name === active || chosen.includes(name)) ?? free[0]);
 
   const onKeyDown = (event) => {
     if (!event.key.startsWith("Arrow")) return;
@@ -104,20 +116,14 @@ const SeatPlan = ({ mode, plan, taken, chosen, max, onChange }) => {
     if (next) grid.current.querySelector(`[data-place="${next}"]`).focus();
   };
 
-  const toggle = (name) => {
-    if (chosen.includes(name)) onChange(chosen.filter((other) => other !== name));
-    else if (max === 1) onChange([name]);
-    else if (chosen.length < max) {
-      const order = sections.flatMap(({ rows }) => rows.flat());
-      onChange([...chosen, name].sort((a, b) => order.indexOf(a) - order.indexOf(b)));
-    }
-  };
+  const lookOf = (name) => (name === active ? ACTIVE : chosen.includes(name) ? YOURS : FREE);
 
   return (
     <>
       <div className="t-small flex flex-wrap gap-x-5 gap-y-2">
         <Key look="border-edge bg-cream">Free</Key>
-        <Key look={YOURS}>Yours</Key>
+        {active && <Key look={ACTIVE}>{activeLabel}</Key>}
+        {chosenLabel && <Key look={YOURS}>{chosenLabel}</Key>}
         <Key look="border-sunk bg-sunk">Taken</Key>
       </div>
       {sections.length > 1 && (
@@ -145,10 +151,11 @@ const SeatPlan = ({ mode, plan, taken, chosen, max, onChange }) => {
                   name={name}
                   item={item}
                   isTaken={!isFree(name)}
-                  isYours={chosen.includes(name)}
+                  look={lookOf(name)}
+                  owner={owners?.[name]}
                   isStop={name === stop}
                   onFocus={() => setLast(name)}
-                  onClick={() => toggle(name)}
+                  onClick={() => onPress(name)}
                 />
               ) : (
                 <span key={`${r}-${i}`} aria-hidden />

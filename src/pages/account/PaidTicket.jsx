@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import Button from "../../components/Button";
 import Notice from "../../components/Notice";
@@ -42,6 +42,7 @@ const PaidTicket = () => {
   const { user } = useAuth();
   const { query, booking } = useBooking();
   const trip = booking?.ticket;
+  const { state } = useLocation();
 
   return (
     <div className="page">
@@ -59,6 +60,12 @@ const PaidTicket = () => {
             </Notice>
           ) : (
             <>
+              {state?.isChanged && (
+                <div role="status" className="no-print flex flex-col gap-1 rounded-control bg-panel p-3.5">
+                  <p className="font-semibold">Your booking is changed.</p>
+                  <p>If you printed the old ticket, print this one. The old code no longer works.</p>
+                </div>
+              )}
               <article className="print-exact flex flex-col gap-8 rounded-panel bg-olive p-8 text-cream max-[480px]:p-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-4">
                   <span className="font-display text-[29px] leading-none">Book Now</span>

@@ -1,36 +1,41 @@
-import { longDay, money } from "../utils/format";
-import { bookingNumber, routeOf } from "../utils/trips";
+import { dueOf } from "../utils/changes";
+import { money } from "../utils/format";
+import BookingBox from "./BookingBox";
 import ChangeList from "./ChangeList";
+import Sum from "./Sum";
 
-/** The booking, what changes and what it costs (no `fee`: it can't change any more). `children` is the button below. */
-const ChangeSummary = ({ booking, items, fee, className = "", children }) => {
-  const trip = booking.ticket;
+const signed = (amount) => (amount < 0 ? `-${money(-amount)}` : money(amount));
+
+const PLAIN = { boarding: "boarding place", names: "names" };
+
+/** The fee for each kind of change, and the price difference when there is one, ending in what someone pays or gets back. */
+const Cost = ({ items, fee, feeFor = [], difference = 0 }) => {
+  const isOneFee = feeFor.length < 2;
+  if (!difference && isOneFee) return <Sum lines={[]} total={["Processing fee", money(fee)]} />;
+  const due = dueOf({ fee, difference });
+  // When money comes back the sum is about that, so the fees are what is taken off.
+  const sign = due < 0 ? -1 : 1;
+  const nameOf = (part) => PLAIN[part] ?? items.find((item) => item.part === part).what.toLowerCase();
+  const fees = isOneFee
+    ? [["Processing fee", signed(fee * sign)]]
+    : feeFor.map((part) => [`Fee for ${nameOf(part)}`, signed((fee / feeFor.length) * sign)]);
   return (
-    <aside
-      aria-label="Your booking"
-      className={`flex flex-[0_1_400px] flex-col gap-4 rounded-panel bg-sand p-7 max-[820px]:flex-[1_1_100%] max-[420px]:p-5 min-[821px]:sticky min-[821px]:top-24 ${className}`}
-    >
-      <div>
-        <h2 className="t-route">{routeOf(trip)}</h2>
-        <p className="mt-2">
-          {longDay(trip.departureDate)}, {trip.departureTime}
-          <br />
-          {bookingNumber(booking)}
-        </p>
-      </div>
-      {fee && (
-        <div className="flex flex-col gap-4 border-t-2 border-dashed border-forest pt-4">
-          {items.length ? <ChangeList items={items} /> : <p>Nothing changed yet.</p>}
-        </div>
-      )}
-      {items.length > 0 && (
-        <div className="flex items-baseline justify-between gap-4 border-t-2 border-dashed border-forest pt-4">
-          Processing fee<span className="t-time">{money(fee)}</span>
-        </div>
-      )}
-      {children}
-    </aside>
+    <Sum
+      lines={[...(difference ? [["Price difference", signed(difference * sign)]] : []), ...fees]}
+      total={[due < 0 ? "You get back" : "You pay", money(Math.abs(due))]}
+    />
   );
 };
+
+/** The booking, what changes and what it costs. `children` are the buttons below. */
+const ChangeSummary = ({ booking, items, cost, children }) => (
+  <BookingBox booking={booking}>
+    <div className="flex flex-col gap-4 border-t-2 border-dashed border-forest pt-4">
+      {items.length ? <ChangeList items={items} /> : <p>Nothing changed yet.</p>}
+    </div>
+    {items.length > 0 && <Cost items={items} {...cost} />}
+    {children}
+  </BookingBox>
+);
 
 export default ChangeSummary;
