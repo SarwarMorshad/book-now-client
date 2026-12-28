@@ -51,9 +51,3 @@ export const paidText = (due) => {
   if (!due) return "nothing to pay";
   return due > 0 ? `you paid ${money(due)}` : `you got back ${money(-due)}`;
 };
-
-/** Everyone keeps their seat unless it was given up. They get the new ones in order, or nothing yet. */
-export const reseat = (seats, chosen) => {
-  const fresh = chosen.filter((name) => !seats.includes(name));
-  return seats.map((name) => (chosen.includes(name) ? name : fresh.shift()));
-};

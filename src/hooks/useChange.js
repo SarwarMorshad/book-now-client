@@ -2,8 +2,7 @@ import { useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { changeBooking } from "../services/bookings";
-import { differences, dueOf, feeWith, minus, priceFor, reseat } from "../utils/changes";
-import { count } from "../utils/format";
+import { differences, dueOf, feeWith, minus, priceFor } from "../utils/changes";
 import { useSeats } from "./useSeats";
 
 const PASSPORT = /^[A-Za-z0-9]{6,12}$/;
@@ -12,6 +11,7 @@ const startOf = (booking) => ({
   // Another trip. Null while the booking stays on its own.
   trip: null,
   classKey: booking.classKey,
+  // One for each passenger, in the same order. Null while someone has none yet.
   seats: booking.selectedSeats,
   boarding: booking.boardingPoint?.place,
   people: booking.passengers.map(({ name }) => ({ name, passport: "" })),
@@ -23,16 +23,22 @@ export const ownSeats = ({ ticket, selectedSeats, change }, trip) => [
   ...(change && (change.ticketId ?? ticket._id) === trip._id ? (change.selectedSeats ?? []) : []),
 ];
 
-/** Of the chosen seats, those that this person can have on the trip, and those `lost` to someone else. */
-const checkSeats = (names, plan, taken) => {
+/** Tells whether they can have a seat on the trip. */
+const freeOn = (plan, taken) => {
   const all = plan?.sections.flatMap(({ rows }) => rows.flat()) ?? [];
-  const isFree = (name) => all.includes(name) && !taken.includes(name);
-  return { chosen: names.filter(isFree), lost: names.filter((name) => !isFree(name)) };
+  return (name) => all.includes(name) && !taken.includes(name);
 };
 
-const problemWith = ({ isOffSale, missing, item, needsBoarding, people }) => {
+/** What someone has to do while a passenger has no seat. */
+const requestFor = ({ quantity, missing, nextSeatFor, item }) => {
+  if (!missing) return "";
+  if (quantity === 1) return `Choose another ${item}.`;
+  return missing === 1 ? `Choose a new ${item} for ${nextSeatFor}.` : `Choose new ${item}s.`;
+};
+
+const problemWith = ({ isOffSale, nextSeatFor, item, needsBoarding, people }) => {
   if (isOffSale) return "This trip is no longer on sale. Choose another one.";
-  if (missing) return `Choose ${count(missing, `more ${item}`)} first.`;
+  if (nextSeatFor !== undefined) return `Choose a ${item}${nextSeatFor && ` for ${nextSeatFor}`} first.`;
   if (needsBoarding) return "Choose where you board first.";
   if (people.some(({ name }) => !name.trim())) return "Enter every name first.";
   if (people.some(({ passport }) => passport.trim() && !PASSPORT.test(passport.trim()))) {
@@ -62,12 +68,15 @@ export const useChangeDraft = (booking) => {
   const { seats: seatMap, isOffSale } = useSeats(checksSeats ? trip : undefined);
   const plan = seatMap.data?.classes.find(({ key }) => key === classKey);
   const taken = seatMap.data?.taken.filter((name) => !ownSeats(booking, trip).includes(name)) ?? [];
-  const { chosen, lost } =
-    checksSeats && seatMap.data ? checkSeats(draft.seats, plan, taken) : { chosen: draft.seats, lost: [] };
+  const isFree = checksSeats && seatMap.data ? freeOn(plan, taken) : () => true;
+  const seats = draft.seats.map((name) => (name && isFree(name) ? name : null));
+  const chosen = seats.filter(Boolean);
+  const lost = draft.seats.filter((name) => name && !isFree(name));
   const missing = quantity - chosen.length;
-  // Their own seats that they could keep on the trip.
-  const kept = checksSeats && seatMap.data ? checkSeats(booking.selectedSeats, plan, taken).chosen : [];
   const item = plan?.item ?? booking.item ?? "seat";
+  // Who sits where. Someone who travels alone needs no name for that.
+  const nameOf = (i) => (quantity > 1 ? people[i]?.name.trim() || `Passenger ${i + 1}` : "");
+  const nextSeatFor = missing ? nameOf(seats.indexOf(null)) : undefined;
 
   const points = trip.boardingPoints ?? [];
   const chosenPoint = points.find(({ place }) => place === draft.boarding);
@@ -78,7 +87,6 @@ export const useChangeDraft = (booking) => {
   const price = plan?.price ?? kind?.price;
   const difference = hasNewPrice ? minus(priceFor(price, quantity), booking.totalPrice) : 0;
 
-  const seats = isOtherClass ? chosen : reseat(booking.selectedSeats, chosen);
   const passengers = people.map(({ name }) => ({ name: name.trim() }));
   const items = differences(booking, {
     trip: draft.trip,
@@ -92,7 +100,7 @@ export const useChangeDraft = (booking) => {
 
   // Another date or class can force them to take other seats or to board elsewhere. Only what they choose costs a fee.
   const isForced = {
-    seats: isOtherClass || booking.selectedSeats.every((name, i) => name === seats[i] || !kept.includes(name)),
+    seats: isOtherClass || booking.selectedSeats.every((name, i) => name === seats[i] || !isFree(name)),
     boarding: !points.some(({ place }) => place === booking.boardingPoint?.place),
   };
   const feeFor = [...new Set(items.map(({ part }) => part))].filter((part) => !isForced[part]);
@@ -131,20 +139,23 @@ export const useChangeDraft = (booking) => {
     isMoving,
     classKey,
     isOtherClass,
+    seats,
     chosen,
     lost,
-    kept,
     taken,
     missing,
+    nameOf,
+    seatRequest: requestFor({ quantity, missing, nextSeatFor, item }),
     item,
     points,
     boardingPoint,
     needsBoarding,
     people,
     items,
+    isForced,
     cost,
     due: changeFee ? dueOf(cost) : 0,
-    problem: problemWith({ isOffSale: isMoving && isOffSale, missing, item, needsBoarding, people }),
+    problem: problemWith({ isOffSale: isMoving && isOffSale, nextSeatFor, item, needsBoarding, people }),
     isChecking: checksSeats && !seatMap.data && !isOffSale,
     save,
     chooseTrip: (next) =>
@@ -156,8 +167,13 @@ export const useChangeDraft = (booking) => {
         // They get their own seats back where they can. In another class they had none, so what they chose stays.
         ...(!isOtherClass && { seats: booking.selectedSeats }),
       }),
-    chooseClass: (key) => set({ classKey: key, seats: key === booking.classKey ? booking.selectedSeats : [] }),
-    chooseSeats: (names) => set({ seats: names }),
+    chooseClass: (key) =>
+      set({
+        classKey: key,
+        seats: key === booking.classKey ? booking.selectedSeats : Array(quantity).fill(null),
+      }),
+    /** Gives the passenger at `at` another seat. Their old one is free again. */
+    moveTo: (at, name) => set({ seats: seats.map((now, i) => (i === at ? name : (now ?? draft.seats[i]))) }),
     chooseBoarding: (place) => set({ boarding: place }),
     setPeople: (list) => set({ people: list }),
     undo: () => {
