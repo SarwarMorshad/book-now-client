@@ -1,5 +1,4 @@
 import { count, money } from "./format";
-import { fold } from "./places";
 import { clockIn, momentOf } from "./zones";
 
 /** The day a trip leaves, "2026-12-25". Trips store it as midnight UTC. */
@@ -10,11 +9,8 @@ export const departsAt = (trip) => momentOf(dayOf(trip), trip?.departureTime ?? 
 export const hasLeft = (trip) => !(departsAt(trip) > new Date());
 export const byDeparture = (a, b) => departsAt(a) - departsAt(b);
 
-/** How many trips can still be booked and the lowest price: "9 trips from €14". Empty when there are none. */
-export const offerOf = (trips) => {
-  const prices = trips.filter((trip) => !hasLeft(trip) && trip.quantity > 0).map((trip) => trip.price);
-  return prices.length ? `${count(prices.length, "trip")} from ${money(Math.min(...prices))}` : "";
-};
+/** "9 trips from €14". Empty when there is nothing to book. */
+export const offerText = (offer) => (offer ? `${count(offer.count, "trip")} from ${money(offer.price)}` : "");
 
 /** Today's date for the person looking at the page. */
 export const today = () => clockIn(undefined, Date.now()).slice(0, 10);
@@ -57,11 +53,5 @@ export const routeOf = (trip) => (trip ? `${trip.fromLocation} to ${trip.toLocat
 /** "Germany", or "Germany to France". */
 export const countriesOf = ({ fromCountry, toCountry }) =>
   [...new Set([fromCountry, toCountry])].filter(Boolean).join(" to ");
-
-/** True when someone searched for this city, a part of its name, or its country. */
-export const placeMatches = (city, country, typed) => {
-  const wanted = fold(typed);
-  return fold(city).includes(wanted) || fold(country) === wanted;
-};
 
 export const bookingNumber = (booking) => `BN-${String(booking._id).slice(-8).toUpperCase()}`;
