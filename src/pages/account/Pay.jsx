@@ -1,21 +1,18 @@
-import { loadStripe } from "@stripe/stripe-js";
-import { Elements } from "@stripe/react-stripe-js";
-import { TbClock } from "react-icons/tb";
-import cardFont from "@fontsource/titillium-web/files/titillium-web-latin-400-normal.woff2?inline";
+import { useNavigate } from "react-router-dom";
+import ActionButton from "../../components/ActionButton";
 import Button from "../../components/Button";
 import Notice from "../../components/Notice";
 import OrderSummary from "../../components/OrderSummary";
+import PayTimer from "../../components/PayTimer";
 import QueryView from "../../components/QueryView";
 import RefundRules from "../../components/RefundRules";
 import Title from "../../components/Title";
 import { useBooking } from "../../hooks/useBooking";
 import { clock, useCountdown } from "../../hooks/useCountdown";
+import { cancelBooking } from "../../services/bookings";
+import { createPaymentIntent, recordPayment } from "../../services/payments";
 import { isTripCancelled } from "../../utils/refunds";
 import CardForm from "./CardForm";
-
-const stripe = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
-// The card fields live in Stripe's own frame, so we hand it the font itself.
-const FONTS = { fonts: [{ family: "Titillium Web", src: `url(${cardFont})`, weight: "400" }] };
 
 const WHY_NOT = {
   paid: "This booking is already paid",
@@ -26,25 +23,54 @@ const WHY_NOT = {
 };
 
 const Paying = ({ booking }) => {
+  const navigate = useNavigate();
   const left = useCountdown(booking.payBy);
   const again = `/tickets/${booking.ticketId}?class=${booking.classKey}`;
   return (
     <div className="flex flex-wrap items-start justify-between gap-14">
       <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-6 max-[480px]:basis-full">
         <h1 className="t-h1">Pay for your {booking.item ?? "seat"}s</h1>
-        <p
-          role="timer"
-          aria-live="off"
-          className={`flex items-center gap-2 rounded-control p-3.5 font-semibold ${left ? "bg-panel" : "bg-sand"}`}
-        >
-          <TbClock size={22} className="shrink-0" aria-hidden />
+        <PayTimer left={left}>
           {left
             ? `We hold your ${booking.item ?? "seat"}s for ${clock(left)} more.`
             : "Your time to pay ran out. The seats may go to someone else."}
-        </p>
-        <Elements stripe={stripe} options={FONTS}>
-          <CardForm booking={booking} timeUp={!left} again={again} />
-        </Elements>
+        </PayTimer>
+        <CardForm
+          payment={{
+            id: booking._id,
+            amount: booking.totalPrice,
+            start: () => createPaymentIntent(booking._id),
+            record: (paymentId) => recordPayment(booking._id, paymentId),
+            done: "Paid. Your ticket is ready.",
+            unrecorded: "Your card has been charged for this booking. One step is left to get your ticket.",
+            finish: "Finish my booking",
+          }}
+          after={() => navigate(`/my-bookings/${booking._id}/ticket`, { replace: true })}
+          timeUp={
+            !left && (
+              <>
+                <p>You were not charged. Choose your seats again to book this trip.</p>
+                <Button to={again}>Choose seats again</Button>
+              </>
+            )
+          }
+        >
+          <ActionButton
+            variant="quiet"
+            run={() => cancelBooking(booking._id)}
+            done="Seats let go"
+            refresh={["my-bookings", "tickets", "ticket", "seats"]}
+            after={() => navigate(again, { replace: true })}
+            confirm={{
+              title: "Let these seats go?",
+              body: "They go back on sale at once, and you can't undo this.",
+              yes: "Let them go",
+              no: "Keep them",
+            }}
+          >
+            Let these seats go
+          </ActionButton>
+        </CardForm>
         <section className="flex flex-col gap-3">
           <h2 className="t-h3">If you cancel later</h2>
           <RefundRules />

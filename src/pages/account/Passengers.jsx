@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../auth/AuthContext";
+import BoardingChoice from "../../components/BoardingChoice";
 import Button from "../../components/Button";
 import { Field, FormError } from "../../components/Form";
 import OrderSummary from "../../components/OrderSummary";
@@ -16,31 +17,6 @@ import { placesOf } from "../../utils/seats";
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 // Kept in this browser only, so the next booking can start with it.
 const PHONE = "book-now-phone";
-
-/** Where to get on. Shown only when there is more than one place to choose from. */
-const BoardingChoice = ({ points, value, onChange }) => (
-  <fieldset className="flex flex-col gap-3 border-t-2 border-dashed border-edge pt-5">
-    <legend className="float-left mb-1 font-display text-2xl">Where will you board?</legend>
-    <div className="clear-both flex flex-col gap-1">
-      {points.map(({ place, time }) => (
-        <label key={place} className="inline-flex min-h-11 cursor-pointer items-center gap-3">
-          <input
-            type="radio"
-            name="boarding"
-            value={place}
-            checked={value === place}
-            onChange={() => onChange(place)}
-            className="size-[22px] accent-olive"
-            required
-          />
-          <span>
-            <span className="font-semibold tabular-nums">{time}</span> {place}
-          </span>
-        </label>
-      ))}
-    </div>
-  </fieldset>
-);
 
 /** Says it early when someone else takes a chosen seat, so nobody fills in the form for nothing. */
 const LostSeats = ({ trip, kind, seats }) => {

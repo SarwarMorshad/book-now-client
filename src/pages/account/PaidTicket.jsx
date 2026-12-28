@@ -1,7 +1,6 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import Button from "../../components/Button";
-import CancelTicket from "../../components/CancelTicket";
 import Notice from "../../components/Notice";
 import QueryView from "../../components/QueryView";
 import TicketQr from "../../components/TicketQr";
@@ -42,7 +41,6 @@ const Passengers = ({ booking, fallback }) => {
 const PaidTicket = () => {
   const { user } = useAuth();
   const { query, booking } = useBooking();
-  const navigate = useNavigate();
   const trip = booking?.ticket;
 
   return (
@@ -104,7 +102,11 @@ const PaidTicket = () => {
               </article>
               <div className="no-print flex flex-wrap items-center gap-5">
                 <Button onClick={() => window.print()}>Print or save as PDF</Button>
-                <CancelTicket booking={booking} after={() => navigate("/my-bookings", { replace: true })} />
+                {booking.refundNow && (
+                  <Button to={`/my-bookings/${booking._id}/manage`} variant="quiet">
+                    Manage booking
+                  </Button>
+                )}
                 <Link to="/my-bookings" className="link">
                   Back to my bookings
                 </Link>
