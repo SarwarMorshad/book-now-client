@@ -12,8 +12,8 @@ const SECTIONS = [
         Once the trip has left, a ticket can't be cancelled.
       </p>
       <p>
-        If you changed your booking, this is a part of the price of the ticket you have now. The €3 fees for changes are
-        not given back when you cancel.
+        The rule counts for each seat you cancel. If you changed your booking, it is a part of the price you have now.
+        The €3 fees for changes are not given back when you cancel.
       </p>
     </>,
   ],
@@ -29,8 +29,8 @@ const SECTIONS = [
       </p>
       <Points
         items={[
-          "Cancelling covers every seat in the booking. You can't cancel only one of them.",
-          "It can't be undone. Your seats go back on sale at once.",
+          "You can cancel everyone or only some of the passengers. The others keep their seats and get a new ticket. The old one no longer works.",
+          "It can't be undone. The cancelled seats go back on sale at once.",
           "A ticket that was used to board can't be cancelled.",
         ]}
       />

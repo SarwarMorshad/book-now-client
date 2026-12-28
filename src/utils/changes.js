@@ -1,4 +1,5 @@
 import { money, shortDay } from "./format";
+import { placesOf } from "./seats";
 
 const cents = (amount) => Math.round(amount * 100);
 export const minus = (a, b) => (cents(a) - cents(b)) / 100;
@@ -34,20 +35,28 @@ export const differences = (booking, next) => {
   return list;
 };
 
+/** "Jonas Weber, seat B1", or "Seat B1" for older bookings without names. */
+const riderAndSeat = ({ selectedSeats, passengers = [], item = "seat" }, seat) => {
+  const name = passengers[selectedSeats.indexOf(seat)]?.name;
+  return name ? `${name}, ${item} ${seat}` : placesOf({ selectedSeats: [seat], item });
+};
+
 /** Changes that were made, the newest first, each with its `items` as in `differences`. */
 export const historyOf = ({ changes = [], ...booking }) => {
   let after = { ...booking, trip: booking.ticket };
-  return changes.toReversed().map(({ _id, paidAt, fee, difference, before, hasPassports }) => {
+  return changes.toReversed().map(({ _id, paidAt, fee, difference, before, hasPassports, cancelled }) => {
     const earlier = { ...after, ...before };
     const changed = Object.fromEntries(Object.keys(before).map((field) => [field, after[field]]));
-    const items = differences(earlier, { ...changed, newPassports: hasPassports });
+    const items = cancelled
+      ? cancelled.map((seat) => ({ what: "Cancelled", to: riderAndSeat(earlier, seat) }))
+      : differences(earlier, { ...changed, newPassports: hasPassports });
     after = earlier;
-    return { _id, paidAt, due: dueOf({ fee, difference }), items };
+    return { _id, paidAt, due: dueOf({ fee, difference }), items, isCancelled: Boolean(cancelled) };
   });
 };
 
-/** "you paid €13", "you got back €5" or "nothing to pay". */
-export const paidText = (due) => {
-  if (!due) return "nothing to pay";
+/** "you paid €13", "you got back €5" or "nothing to pay". Some seats can be cancelled too late to get money back. */
+export const paidText = ({ due, isCancelled }) => {
+  if (!due) return isCancelled ? "no money back" : "nothing to pay";
   return due > 0 ? `you paid ${money(due)}` : `you got back ${money(-due)}`;
 };

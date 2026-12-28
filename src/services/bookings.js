@@ -8,8 +8,12 @@ const withPayBy = (booking) => payBy({ ...booking, change: payBy(booking.change)
 export const getMyBookings = async () => (await api.get("/bookings/my-bookings")).data.bookings.map(withPayBy);
 export const createBooking = async (booking) => withPayBy((await api.post("/bookings", booking)).data.booking);
 export const cancelBooking = (id) => api.patch(`/bookings/${id}/cancel`);
-/** `refund` is the amount we showed. The server refuses when it would now be less. */
-export const cancelTicket = (id, refund) => api.patch(`/bookings/${id}/cancel-ticket`, { refund });
+/**
+ * Cancels the whole ticket, or only some `seats`. Then the reply has the `booking` that is left. `refund` is the
+ * amount we showed. The server refuses when it would now be less.
+ */
+export const cancelTicket = async (id, refund, seats) =>
+  (await api.patch(`/bookings/${id}/cancel-ticket`, { refund, seats })).data;
 
 /** One page of the trips a booking can move to, for { classKey, page }. */
 export const getOtherTrips = async (id, params) => (await api.get(`/bookings/${id}/other-trips`, { params })).data;

@@ -1,5 +1,5 @@
 import QueryView from "../../../components/QueryView";
-import RadioCard, { RadioCards } from "../../../components/RadioCard";
+import ChoiceCard, { ChoiceCards } from "../../../components/ChoiceCard";
 import { useChange } from "../../../hooks/useChange";
 import { useSeats } from "../../../hooks/useSeats";
 import { count } from "../../../utils/format";
@@ -13,14 +13,14 @@ const freeIn = ({ sections }, taken) =>
 const Classes = ({ classes, taken }) => {
   const { booking, isMoving, classKey, chooseClass } = useChange();
   return (
-    <RadioCards aria-label="Class">
+    <ChoiceCards aria-label="Class">
       {classes.map((kind) => {
         const { key, name, price, item } = kind;
         const isNow = key === booking.classKey;
         const free = freeIn(kind, taken);
         const isFull = !isNow && free < booking.quantity;
         return (
-          <RadioCard
+          <ChoiceCard
             key={key}
             name="class"
             title={name}
@@ -32,7 +32,7 @@ const Classes = ({ classes, taken }) => {
           />
         );
       })}
-    </RadioCards>
+    </ChoiceCards>
   );
 };
 
