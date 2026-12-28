@@ -73,6 +73,8 @@ const router = createBrowserRouter([
               { path: "my-bookings", ...page(() => import("../pages/account/MyBookings")) },
               { path: "my-bookings/:bookingId/pay", ...page(() => import("../pages/account/Pay")) },
               { path: "my-bookings/:bookingId/ticket", ...page(() => import("../pages/account/PaidTicket")) },
+              { path: "my-bookings/:bookingId/manage", ...page(() => import("../pages/account/ManageBooking")) },
+              { path: "my-bookings/:bookingId/manage/pay", ...page(() => import("../pages/account/PayForChange")) },
               { path: "payments", ...page(() => import("../pages/account/Payments")) },
               { path: "profile", ...page(() => import("../pages/account/Profile")) },
             ],

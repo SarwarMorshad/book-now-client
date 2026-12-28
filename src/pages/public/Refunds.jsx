@@ -11,6 +11,7 @@ const SECTIONS = [
         We count from the time the trip leaves, by the local time there. The vendor keeps the part you don't get back.
         Once the trip has left, a ticket can't be cancelled.
       </p>
+      <p>The €3 fee for changing a booking is not given back when you cancel.</p>
     </>,
   ],
   [
@@ -21,7 +22,7 @@ const SECTIONS = [
         <Link to="/my-bookings" className="link">
           My bookings
         </Link>{" "}
-        and choose Cancel ticket. You see the exact amount before you confirm.
+        and choose Manage booking, then Cancel ticket. You see the exact amount before you confirm.
       </p>
       <Points
         items={[
@@ -35,8 +36,8 @@ const SECTIONS = [
   [
     "When a trip is cancelled",
     <p>
-      If the vendor or Book Now cancels the trip, everyone who paid gets all of their money back. You don't have to ask
-      for it.
+      If the vendor or Book Now cancels the trip, everyone who paid gets all of their money back, fees for changes
+      included. You don't have to ask for it.
     </p>,
   ],
   [
@@ -59,7 +60,7 @@ const Refunds = () => (
   <LegalPage
     title="Refunds"
     intro="How much you get back when you cancel, and when it reaches your card."
-    updated="25 December 2026"
+    updated="28 December 2026"
     sections={SECTIONS}
   />
 );

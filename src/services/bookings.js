@@ -2,14 +2,22 @@ import api from "./api";
 
 // The server says how many seconds are left to pay. Turned into a time on this computer, so a clock that is
 // set wrong does not matter.
-const withPayBy = (booking) =>
-  booking.secondsLeft ? { ...booking, payBy: Date.now() + booking.secondsLeft * 1000 } : booking;
+const payBy = (held) => (held?.secondsLeft ? { ...held, payBy: Date.now() + held.secondsLeft * 1000 } : held);
+const withPayBy = (booking) => payBy({ ...booking, change: payBy(booking.change) });
 
 export const getMyBookings = async () => (await api.get("/bookings/my-bookings")).data.bookings.map(withPayBy);
 export const createBooking = async (booking) => withPayBy((await api.post("/bookings", booking)).data.booking);
 export const cancelBooking = (id) => api.patch(`/bookings/${id}/cancel`);
 /** `refund` is the amount we showed. The server refuses when it would now be less. */
 export const cancelTicket = (id, refund) => api.patch(`/bookings/${id}/cancel-ticket`, { refund });
+
+/** Starts a change. `wanted` has the `fee` we showed. The booking changes once that is paid. */
+export const changeBooking = async (id, wanted) =>
+  withPayBy((await api.post(`/bookings/${id}/change`, wanted)).data.booking);
+export const payForChange = async (id) => (await api.post(`/bookings/${id}/change/pay`)).data.clientSecret;
+export const confirmChange = (id, paymentIntentId) => api.post(`/bookings/${id}/change/confirm`, { paymentIntentId });
+export const stopChange = (id) => api.delete(`/bookings/${id}/change`);
+export const changePhone = (id, phone) => api.patch(`/bookings/${id}/phone`, { phone });
 
 // Vendor
 /** `code` is what the QR of a ticket holds, or a booking number. */

@@ -29,6 +29,7 @@ const stepsFor = (booking) => {
     return [
       chosen,
       [TbCircleCheck, "Paid", onDate(paidAt ?? updatedAt)],
+      ...(booking.changes ?? []).map((change) => [TbCircleCheck, "Changed", onDate(change.paidAt)]),
       [TbCircleCheck, "Ticket ready", "Open it and show it when you board."],
     ];
   }
@@ -67,8 +68,8 @@ const Step = ({ step }) => {
 
 const History = ({ booking }) => (
   <ol className="flex flex-col gap-5">
-    {stepsFor(booking).map((step) => (
-      <Step key={step[1]} step={step} />
+    {stepsFor(booking).map((step, i) => (
+      <Step key={i} step={step} />
     ))}
   </ol>
 );
