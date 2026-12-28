@@ -1,3 +1,4 @@
+import { loadsTrip } from "../services/tripQueries";
 import { count } from "../utils/format";
 import { classesOf, priceOf } from "../utils/seats";
 import { hasLeft } from "../utils/trips";
@@ -16,7 +17,11 @@ const SaleTicket = ({ trip }) => {
         {open && <p className="t-small ticket-soft mt-1.5">{count(trip.quantity, "seat")} left</p>}
       </div>
       {open ? (
-        <Button to={`/tickets/${trip._id}`} aria-label={`Choose seats, ${trip.fromLocation} to ${trip.toLocation}`}>
+        <Button
+          to={`/tickets/${trip._id}`}
+          {...loadsTrip(trip._id)}
+          aria-label={`Choose seats, ${trip.fromLocation} to ${trip.toLocation}`}
+        >
           Choose seats
         </Button>
       ) : (
