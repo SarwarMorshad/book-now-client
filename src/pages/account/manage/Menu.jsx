@@ -84,7 +84,7 @@ const Box = ({ hasChanges }) => {
       <BookingBox booking={booking}>
         {booking.changeFee && (
           <p className="border-t-2 border-dashed border-forest pt-4">
-            The {money(booking.changeFee)} fee is paid once, also when you change several things together.
+            Each change has a processing fee of {money(booking.changeFee)}.
           </p>
         )}
       </BookingBox>
@@ -111,7 +111,8 @@ const Menu = () => {
   const hasChanges = items.length > 0 || Boolean(problem);
   const costOf = (part) => {
     if (items.some((one) => one.part === part)) return "Changed";
-    return hasChanges ? "No extra fee" : money(fee);
+    // Another class always comes with new seats.
+    return part === "seats" && change.isOtherClass ? "No extra fee" : money(fee);
   };
 
   return (

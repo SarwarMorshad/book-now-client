@@ -65,6 +65,8 @@ export const useChangeDraft = (booking) => {
   const { chosen, lost } =
     checksSeats && seatMap.data ? checkSeats(draft.seats, plan, taken) : { chosen: draft.seats, lost: [] };
   const missing = quantity - chosen.length;
+  // Their own seats that they could keep on the trip.
+  const kept = checksSeats && seatMap.data ? checkSeats(booking.selectedSeats, plan, taken).chosen : [];
   const item = plan?.item ?? booking.item ?? "seat";
 
   const points = trip.boardingPoints ?? [];
@@ -75,7 +77,6 @@ export const useChangeDraft = (booking) => {
   const kind = trip.classes?.find(({ key }) => key === classKey);
   const price = plan?.price ?? kind?.price;
   const difference = hasNewPrice ? minus(priceFor(price, quantity), booking.totalPrice) : 0;
-  const cost = { fee: changeFee && feeWith(changeFee, difference), difference };
 
   const seats = isOtherClass ? chosen : reseat(booking.selectedSeats, chosen);
   const passengers = people.map(({ name }) => ({ name: name.trim() }));
@@ -89,10 +90,18 @@ export const useChangeDraft = (booking) => {
     newPassports: people.some(({ passport }) => passport.trim()),
   });
 
+  // Another date or class can force them to take other seats or to board elsewhere. Only what they choose costs a fee.
+  const isForced = {
+    seats: isOtherClass || booking.selectedSeats.every((name, i) => name === seats[i] || !kept.includes(name)),
+    boarding: !points.some(({ place }) => place === booking.boardingPoint?.place),
+  };
+  const feeFor = [...new Set(items.map(({ part }) => part))].filter((part) => !isForced[part]);
+  const cost = { fee: changeFee && feeWith(feeFor.length * changeFee, difference), feeFor, difference };
+
   const save = useMutation({
     mutationFn: () =>
       changeBooking(booking._id, {
-        fee: changeFee,
+        fee: cost.fee,
         difference,
         ...(isMoving && { ticketId: trip._id }),
         classKey,
@@ -124,6 +133,7 @@ export const useChangeDraft = (booking) => {
     isOtherClass,
     chosen,
     lost,
+    kept,
     taken,
     missing,
     item,
@@ -133,7 +143,7 @@ export const useChangeDraft = (booking) => {
     people,
     items,
     cost,
-    due: cost.fee ? dueOf(cost) : 0,
+    due: changeFee ? dueOf(cost) : 0,
     problem: problemWith({ isOffSale: isMoving && isOffSale, missing, item, needsBoarding, people }),
     isChecking: checksSeats && !seatMap.data && !isOffSale,
     save,
