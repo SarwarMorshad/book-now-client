@@ -111,6 +111,9 @@ const router = createBrowserRouter([
               { path: "check", ...page(() => import("../pages/vendor/CheckTickets")) },
               { path: "tickets", ...page(() => import("../pages/vendor/MyTickets")) },
               { path: "tickets/new", ...page(() => import("../pages/vendor/NewTicket")) },
+              { path: "tickets/regular", ...page(() => import("../pages/vendor/RegularTrips")) },
+              { path: "tickets/regular/:regularId", ...page(() => import("../pages/vendor/RegularTrip")) },
+              { path: "tickets/regular/:regularId/edit", ...page(() => import("../pages/vendor/EditRegularTrip")) },
               { path: "tickets/:ticketId", ...page(() => import("../pages/vendor/EditTicket")) },
               { path: "sales", ...page(() => import("../pages/vendor/Sales")) },
             ],
@@ -125,6 +128,7 @@ const router = createBrowserRouter([
             ...dashboardLayout,
             children: [
               { path: "tickets", ...page(() => import("../pages/admin/Tickets")) },
+              { path: "tickets/regular/:regularId", ...page(() => import("../pages/admin/RegularTrip")) },
               { path: "people", ...page(() => import("../pages/admin/People")) },
               { path: "bookings", ...page(() => import("../pages/admin/Bookings")) },
             ],
