@@ -3,6 +3,7 @@ import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { TbCheck } from "react-icons/tb";
 import ChosenTrip from "../../components/ChosenTrip";
+import OtherDays from "../../components/OtherDays";
 import QueryView from "../../components/QueryView";
 import Title from "../../components/Title";
 import TripSteps from "../../components/TripSteps";
@@ -77,6 +78,7 @@ const TripDetails = ({ trip: loaded, day, there }) => {
             {trip.vendorName}
           </p>
         </div>
+        <OtherDays trip={trip} day={day} there={there} />
         <dl className="my-2 flex flex-wrap gap-x-12 gap-y-6 border-y-[3px] border-forest py-6">
           <Fact name="Leaves" value={trip.departureTime} note={longDay(trip.departureDate)} />
           {arrival && (

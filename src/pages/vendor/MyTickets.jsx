@@ -12,6 +12,7 @@ import DashboardHeading from "../../layouts/DashboardHeading";
 import { cancelTrip, deleteTicket } from "../../services/tickets";
 import { hasLeft, routeOf } from "../../utils/trips";
 import AddButton from "./AddButton";
+import TripTabs from "./TripTabs";
 
 const COLUMNS = [
   { label: "Trip", width: 26 },
@@ -80,12 +81,13 @@ const MyTickets = () => {
         Travellers see a ticket once an admin has approved it. If people have booked a trip, you can edit it to stop
         selling, or cancel it and give everyone their money back.
       </DashboardHeading>
+      <TripTabs />
       <QueryView query={sales} loading="Loading your tickets">
         {({ tickets, paid }) =>
           tickets.length ? (
             <DataTable label="Your tickets" columns={COLUMNS} rows={tickets.map((ticket) => rowFor(ticket, paid))} />
           ) : (
-            <Notice title="No tickets yet">Add your first trip. An admin checks it before it goes on sale.</Notice>
+            <Notice title="No single trips yet">Add a trip. An admin checks it before it goes on sale.</Notice>
           )
         }
       </QueryView>

@@ -44,13 +44,18 @@ const Big = ({ name, value }) => (
   </div>
 );
 
-const SalesReport = ({ tickets, paid, cancelled }) => {
+const SalesReport = ({ tickets, regularTrips, paid, cancelled }) => {
   const [month, setMonth] = useState("");
   // Of a cancelled ticket, only what was not given back counts as a sale.
   const sales = [...paid, ...cancelled.filter(keptOf)];
   const months = [...new Set([...sales].sort((a, b) => paidOn(b) - paidOn(a)).map(monthOf))];
   const shown = sales.filter((booking) => !month || monthOf(booking) === month);
-  const onSale = tickets.filter((ticket) => ticket.verificationStatus === "approved" && !hasLeft(ticket));
+  const isApproved = ({ verificationStatus }) => verificationStatus === "approved";
+  // A regular trip counts as one, however many days it runs.
+  const onSale = [
+    ...tickets.filter((ticket) => isApproved(ticket) && !hasLeft(ticket)),
+    ...regularTrips.filter(isApproved),
+  ];
 
   return (
     <>
