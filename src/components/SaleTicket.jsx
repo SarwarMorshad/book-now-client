@@ -6,8 +6,8 @@ import Button from "./Button";
 import Status from "./Status";
 import Ticket from "./Ticket";
 
-/** A trip people can buy seats on. */
-const SaleTicket = ({ trip }) => {
+/** A trip people can buy seats on. `to` is where its button goes, when that is not just its own page. */
+const SaleTicket = ({ trip, to = `/tickets/${trip._id}` }) => {
   const left = hasLeft(trip);
   const open = !left && trip.quantity > 0;
   return (
@@ -18,7 +18,7 @@ const SaleTicket = ({ trip }) => {
       </div>
       {open ? (
         <Button
-          to={`/tickets/${trip._id}`}
+          to={to}
           {...loadsTrip(trip._id)}
           aria-label={`Choose seats, ${trip.fromLocation} to ${trip.toLocation}`}
         >

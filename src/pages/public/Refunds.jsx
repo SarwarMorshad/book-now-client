@@ -37,6 +37,13 @@ const SECTIONS = [
     </>,
   ],
   [
+    "Return trips",
+    <p>
+      The trip there and the trip back are two tickets. You can cancel one and keep the other. The rules above count for
+      each one, from the time that trip leaves.
+    </p>,
+  ],
+  [
     "When you change to a cheaper trip",
     <p>
       You get the price difference back, less the €3 fee for each kind of change. You see the amount before you confirm.
@@ -44,10 +51,16 @@ const SECTIONS = [
   ],
   [
     "When a trip is cancelled",
-    <p>
-      If the vendor or Book Now cancels the trip, everyone who paid gets all of their money back, fees for changes
-      included. You don't have to ask for it.
-    </p>,
+    <>
+      <p>
+        If the vendor or Book Now cancels the trip, everyone who paid gets all of their money back, fees for changes
+        included. You don't have to ask for it.
+      </p>
+      <p>
+        If it was one half of a return trip, you can keep the other half, or cancel it before it leaves and get all of
+        its money back too.
+      </p>
+    </>,
   ],
   [
     "When you haven't paid yet",
@@ -69,7 +82,7 @@ const Refunds = () => (
   <LegalPage
     title="Refunds"
     intro="How much you get back when you cancel, and when it reaches your card."
-    updated="28 December 2026"
+    updated="29 December 2026"
     sections={SECTIONS}
   />
 );

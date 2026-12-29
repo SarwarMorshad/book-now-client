@@ -27,6 +27,10 @@ const QUESTIONS = [
     "Yes, until 24 hours before the trip leaves. Open My bookings and choose Manage booking to change the date and time, your class, your seats, where you board, or a name or passport number. Each kind of change costs €3, so a new date and other seats together cost €6. If the new trip or class has another price, you pay the difference or get it back. A new phone number is free.",
   ],
   [
+    "Can I book a return trip?",
+    "Yes. Choose Return when you search and add the day you come back. You pick the trip there, then the trip back, and pay once. You get two tickets. You can change or cancel each trip on its own.",
+  ],
+  [
     "Where is my ticket?",
     "In My bookings, under the profile icon at the top. A paid ticket is green and has an Open ticket button.",
   ],

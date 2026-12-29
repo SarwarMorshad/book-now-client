@@ -9,9 +9,11 @@ import SaleTicket from "../../components/SaleTicket";
 import SearchForm from "../../components/SearchForm";
 import Title from "../../components/Title";
 import TravelHero from "../../components/TravelHero";
+import TripSteps from "../../components/TripSteps";
 import { searchTrips } from "../../services/tickets";
-import { count } from "../../utils/format";
+import { count, longDay } from "../../utils/format";
 import { MODES } from "../../utils/modes";
+import { returnDay, seatsPage } from "../../utils/returnTrips";
 import { offerText } from "../../utils/trips";
 
 const SORTS = {
@@ -24,10 +26,10 @@ const TRANSPORT = [["", { label: "All" }], ...Object.entries(MODES)];
 const headingFor = (by, from, to) =>
   [by ? `${MODES[by].label} tickets` : "Tickets", from && `from ${from}`, to && `to ${to}`].filter(Boolean).join(" ");
 
-const TripList = ({ trips }) => (
+const TripList = ({ trips, back }) => (
   <div className="flex flex-col gap-3">
     {trips.map((trip) => (
-      <SaleTicket key={trip._id} trip={trip} />
+      <SaleTicket key={trip._id} trip={trip} to={back ? seatsPage({ id: trip._id }, back) : undefined} />
     ))}
   </div>
 );
@@ -54,11 +56,13 @@ const Tickets = () => {
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";
   const on = params.get("on") ?? "";
+  // The day of a return trip. Then this page is where people choose the trip there.
+  const back = returnDay(params);
   const by = Object.hasOwn(MODES, params.get("by")) ? params.get("by") : "";
   const inClass = params.get("class") ?? "";
   const sort = Object.hasOwn(SORTS, params.get("sort")) ? params.get("sort") : "soonest";
   const page = Number.parseInt(params.get("page"), 10) || 1;
-  const title = headingFor(by, from, to);
+  const title = back && from && to ? `${from} to ${to}` : headingFor(by, from, to);
 
   const journey = { from, to, on, by };
   const tickets = useQuery({
@@ -85,44 +89,55 @@ const Tickets = () => {
     <>
       <Title>{title}</Title>
       <TravelHero by={by} title={title}>
-        {offerText(tickets.data?.offer)}
+        {back ? "Return trip. First choose how you get there." : offerText(tickets.data?.offer)}
       </TravelHero>
       <div className="page !pt-0">
         <div className="hero-search rounded-panel border-2 border-forest">
-          <SearchForm key={`${from}|${to}|${on}|${by}`} from={from} to={to} on={on} by={by} />
+          <SearchForm key={`${from}|${to}|${on}|${back}|${by}`} from={from} to={to} on={on} back={back} by={by} />
         </div>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div role="group" aria-label="Transport" className="flex flex-wrap gap-2">
-            {TRANSPORT.map(([value, { label, Icon }]) => (
-              <Button
-                key={value}
-                variant={by === value ? "dark" : "quiet"}
-                aria-pressed={by === value}
-                className="!px-4"
-                onClick={() => change("by", value)}
-              >
-                {Icon && <Icon size={22} aria-hidden />}
-                {label}
-              </Button>
-            ))}
-          </div>
-          {(classNames.length > 1 || inClass) && (
+        {back && (
+          <>
+            <TripSteps step={1} />
+            <div>
+              <h2 className="t-h2">Choose your trip there</h2>
+              {on && <p className="mt-2 text-xl text-mute">{longDay(on)}</p>}
+            </div>
+          </>
+        )}
+        {!back && (
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div role="group" aria-label="Transport" className="flex flex-wrap gap-2">
+              {TRANSPORT.map(([value, { label, Icon }]) => (
+                <Button
+                  key={value}
+                  variant={by === value ? "dark" : "quiet"}
+                  aria-pressed={by === value}
+                  className="!px-4"
+                  onClick={() => change("by", value)}
+                >
+                  {Icon && <Icon size={22} aria-hidden />}
+                  {label}
+                </Button>
+              ))}
+            </div>
+            {(classNames.length > 1 || inClass) && (
+              <Select
+                label="Class"
+                value={inClass}
+                options={[["", "Any class"], ...classNames.map((name) => [name, name])]}
+                className="flex-[0_1_220px]"
+                onChange={(event) => change("class", event.target.value)}
+              />
+            )}
             <Select
-              label="Class"
-              value={inClass}
-              options={[["", "Any class"], ...classNames.map((name) => [name, name])]}
+              label="Sort by"
+              value={sort}
+              options={Object.entries(SORTS)}
               className="flex-[0_1_220px]"
-              onChange={(event) => change("class", event.target.value)}
+              onChange={(event) => change("sort", event.target.value)}
             />
-          )}
-          <Select
-            label="Sort by"
-            value={sort}
-            options={Object.entries(SORTS)}
-            className="flex-[0_1_220px]"
-            onChange={(event) => change("sort", event.target.value)}
-          />
-        </div>
+          </div>
+        )}
         <p role="status" className="sr-only">
           {tickets.isSuccess && !tickets.isPlaceholderData && `${count(tickets.data.total, "trip")} found`}
         </p>
@@ -130,8 +145,8 @@ const Tickets = () => {
           {({ trips, page, pages, gone }) =>
             trips.length ? (
               <>
-                <h2 className="sr-only">Trips</h2>
-                <TripList trips={trips} />
+                {!back && <h2 className="sr-only">Trips</h2>}
+                <TripList trips={trips} back={back} />
                 <Pages page={page} total={pages} onChange={(n) => change("page", String(n))} />
               </>
             ) : (

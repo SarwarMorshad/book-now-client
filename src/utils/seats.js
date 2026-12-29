@@ -1,6 +1,6 @@
 import { count, money } from "./format";
 
-const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+export const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** "Seats A5, A6" or "Cabin B3". */
 export const placesOf = ({ selectedSeats, quantity, item = "seat" }) => {
