@@ -6,12 +6,14 @@ import BookingBox from "../../../components/BookingBox";
 import Button from "../../../components/Button";
 import ChoiceCard, { ChoiceCards } from "../../../components/ChoiceCard";
 import { FormError } from "../../../components/Form";
+import { HalfName, HalfNote } from "../../../components/OtherHalf";
 import Sum from "../../../components/Sum";
 import { useChange } from "../../../hooks/useChange";
 import { errorText } from "../../../services/api";
 import { cancelTicket } from "../../../services/bookings";
 import { count, money } from "../../../utils/format";
-import { refundFor } from "../../../utils/refunds";
+import { isTripCancelled, refundFor } from "../../../utils/refunds";
+import { halfName } from "../../../utils/returnTrips";
 import { placesOf } from "../../../utils/seats";
 import Option from "./Option";
 
@@ -87,6 +89,26 @@ const Meaning = ({ chosen }) => {
   );
 };
 
+/** For half of a return trip: what happens to the other half. */
+const OtherTrip = () => {
+  const { booking, other } = useChange();
+  if (booking.pair?.isFree) {
+    const who = other?.cancelledBy === "vendor" ? other.ticket?.vendorName : "";
+    return (
+      <HalfNote title="You get all of your money back.">
+        {who || "Book Now"} cancelled your {other && isTripCancelled(other) ? halfName(other) : "other trip"}, so
+        cancelling your {halfName(booking)} costs nothing.
+      </HalfNote>
+    );
+  }
+  if (other?.status !== "paid" || !other.ticket) return null;
+  return (
+    <HalfNote title={`This cancels only your ${halfName(booking)}.`}>
+      Your {halfName(other)}, <HalfName booking={other} />, stays booked.
+    </HalfNote>
+  );
+};
+
 /** Cancels the whole ticket or some of its seats, after showing exactly what comes back. */
 const CancelTicket = () => {
   const { booking } = useChange();
@@ -98,6 +120,8 @@ const CancelTicket = () => {
   const chosen = canChoose ? picked.filter((seat) => selectedSeats.includes(seat)) : selectedSeats;
   const isAll = chosen.length === selectedSeats.length;
   const { price, amount, percent } = refundFor(booking, isAll ? quantity : chosen.length);
+  // The fees they paid for changes come back too when the other half was cancelled for them.
+  const fees = isAll && booking.pair?.isFree ? (booking.feesPaid ?? 0) : 0;
 
   const cancel = useMutation({
     mutationFn: () => cancelTicket(_id, amount, isAll ? undefined : chosen),
@@ -137,9 +161,10 @@ const CancelTicket = () => {
         <Sum
           lines={[
             [placesOf({ selectedSeats: chosen, quantity, item }), money(price)],
-            [`Cancelling fee (${100 - percent}%)`, `-${money(price - amount)}`],
-          ]}
-          total={["You get back", money(amount)]}
+            percent < 100 && [`Cancelling fee (${100 - percent}%)`, `-${money(price - amount)}`],
+            fees > 0 && ["Fees for changes", money(fees)],
+          ].filter(Boolean)}
+          total={["You get back", money(amount + fees)]}
         />
       )}
       <FormError>{cancel.isError && errorText(cancel.error)}</FormError>
@@ -158,6 +183,7 @@ const CancelTicket = () => {
   );
   return (
     <Option title="Cancel ticket" isFree side={side}>
+      <OtherTrip />
       {canChoose && <People chosen={chosen} onChoose={setPicked} />}
       {(chosen.length > 0 || !canChoose) && <Meaning chosen={chosen} />}
     </Option>

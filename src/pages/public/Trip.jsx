@@ -1,18 +1,21 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { TbCheck } from "react-icons/tb";
+import ChosenTrip from "../../components/ChosenTrip";
 import QueryView from "../../components/QueryView";
 import Title from "../../components/Title";
+import TripSteps from "../../components/TripSteps";
 import { useSeats } from "../../hooks/useSeats";
 import { tripQuery } from "../../services/tripQueries";
 import { longDay } from "../../utils/format";
 import { MODES } from "../../utils/modes";
+import { backPage, choiceIn, legOf, returnDay, seatsPage } from "../../utils/returnTrips";
 import { priceOf } from "../../utils/seats";
-import { arrivalOf, countriesOf, daysText, journeyOf, routeOf } from "../../utils/trips";
+import { arrivalOf, countriesOf, dayOf, daysText, journeyOf, routeOf } from "../../utils/trips";
 import SeatPanel from "./SeatPanel";
 
-const searchFor = (from, to) => `/tickets?${new URLSearchParams({ from, ...(to && { to }) })}`;
+const searchFor = (fields) => `/tickets?${new URLSearchParams(fields)}`;
 
 const Fact = ({ name, value, note }) => (
   <div>
@@ -36,16 +39,31 @@ const Photo = ({ trip }) => {
   );
 };
 
-const TripDetails = ({ trip: loaded }) => {
+/** The list this trip comes from: its address and the name of the link. */
+const listFor = (trip, day, there) => {
+  const { fromLocation: from, toLocation: to } = trip;
+  if (there) return [backPage(there.choice, day), "All trips back"];
+  if (day) return [searchFor({ from, to, on: dayOf(trip), return: day }), "All trips there"];
+  return [searchFor({ from }), `All tickets from ${from}`];
+};
+
+/** `day` is when someone comes back, and `there` is their trip there when this one is the trip back. */
+const TripDetails = ({ trip: loaded, day, there }) => {
   const { trip, seats, isOffSale } = useSeats(loaded);
   const arrival = arrivalOf(trip);
+  const [list, listName] = listFor(trip, day, there);
   return (
     <div className="page !flex-row flex-wrap items-start justify-between !gap-12">
       <Title>{routeOf(trip)}</Title>
+      {day && (
+        <div className="-mb-5 w-full">
+          <TripSteps step={there ? 2 : 1} />
+        </div>
+      )}
       <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-6 max-[480px]:basis-full">
         <p>
-          <Link to={searchFor(trip.fromLocation)} className="link">
-            All tickets from {trip.fromLocation}
+          <Link to={list} className="link">
+            {listName}
           </Link>
         </p>
         <div>
@@ -81,6 +99,7 @@ const TripDetails = ({ trip: loaded }) => {
           />
           <Fact name="Free" value={trip.quantity} note={`of ${trip.seats} places`} />
         </dl>
+        {there && <ChosenTrip leg={there} day={day} />}
         {trip.needsPassport && (
           <p>This flight goes through passport control. You need the passport number of everyone who travels.</p>
         )}
@@ -121,7 +140,9 @@ const TripDetails = ({ trip: loaded }) => {
           trip={trip}
           seats={seats}
           isOffSale={isOffSale}
-          similar={searchFor(trip.fromLocation, trip.toLocation)}
+          similar={day ? list : searchFor({ from: trip.fromLocation, to: trip.toLocation })}
+          day={day}
+          there={there}
         />
       </section>
     </div>
@@ -130,11 +151,21 @@ const TripDetails = ({ trip: loaded }) => {
 
 const Trip = () => {
   const { ticketId } = useParams();
+  const [params] = useSearchParams();
+  const day = returnDay(params);
+  const chosen = day ? choiceIn(params, "there") : null;
   const trip = useQuery(tripQuery(ticketId));
-  if (trip.isSuccess) return <TripDetails trip={trip.data} />;
+  const tripThere = useQuery({ ...tripQuery(chosen?.id), enabled: Boolean(chosen) });
+  const waitsFor = trip.isSuccess && chosen ? tripThere : trip;
+  if (waitsFor.isSuccess) {
+    const there = chosen ? legOf(tripThere.data, chosen) : null;
+    // The address is not complete, so start again with the trip there.
+    if (chosen && !there) return <Navigate to={seatsPage({ id: chosen.id }, day)} replace />;
+    return <TripDetails key={ticketId} trip={trip.data} day={day} there={there} />;
+  }
   return (
     <div className="page">
-      <QueryView query={trip} loading="Loading trip" />
+      <QueryView query={waitsFor} loading="Loading trip" />
     </div>
   );
 };
