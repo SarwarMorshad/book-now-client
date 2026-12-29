@@ -7,6 +7,8 @@ export const getHomeTrips = async () => (await api.get("/tickets/home")).data;
 /** What leaves a city on a day. Without them, the server starts at the next departure. */
 export const getTimetable = async (params) => (await api.get("/tickets/timetable", { params })).data;
 export const getTicket = async (id) => (await api.get(`/tickets/${id}`)).data.ticket;
+/** The days of a regular trip with free seats. Empty for a trip that runs once. */
+export const getTripDays = async (id) => (await api.get(`/tickets/${id}/days`)).data.days;
 /** How every class of a trip looks inside, and which seats are taken. */
 export const getSeatPlan = async (id) => {
   const { classes, taken } = (await api.get(`/tickets/${id}/seats`)).data;

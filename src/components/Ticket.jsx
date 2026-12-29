@@ -5,9 +5,9 @@ import { arrivesText, countriesOf, routeOf } from "../utils/trips";
 
 /**
  * A trip drawn as a ticket. `kind` is sale, request, accepted, paid or off, and the
- * stub (children) says what can be done next. `label` says which half of a return trip it is.
+ * stub (children) says what can be done next. `label` says which half of a return trip it is, and `note` stands out.
  */
-const Ticket = ({ trip, kind = "sale", seats, label, children }) => {
+const Ticket = ({ trip, kind = "sale", seats, label, note, children }) => {
   const mode = MODES[trip?.transportType];
   const id = useId();
   // Inside a return trip, which has a heading of its own.
@@ -34,6 +34,7 @@ const Ticket = ({ trip, kind = "sale", seats, label, children }) => {
           {trip?.durationMinutes > 0 && <span>Arrives {arrivesText(trip)}</span>}
           {trip?.vendorName && <span>{trip.vendorName}</span>}
           {seats && <span>{seats}</span>}
+          {note && <span className="font-semibold">{note}</span>}
         </div>
       </div>
       <div className="ticket-stub">{children}</div>
