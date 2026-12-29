@@ -59,6 +59,7 @@ const router = createBrowserRouter([
         children: [
           { path: "tickets", ...page(() => import("../pages/public/Tickets")) },
           { path: "tickets/:ticketId", ...page(() => import("../pages/public/Trip")) },
+          { path: "tickets/:ticketId/back", ...page(() => import("../pages/public/TripBack")) },
           { path: "timetable", ...page(() => import("../pages/public/Timetable")) },
           { path: "track", ...page(() => import("../pages/public/Track")) },
           { path: "sell", ...page(() => import("../pages/public/Sell")) },

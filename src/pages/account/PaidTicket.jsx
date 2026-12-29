@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import Button from "../../components/Button";
 import Notice from "../../components/Notice";
+import { HalfName, HalfNote } from "../../components/OtherHalf";
 import QueryView from "../../components/QueryView";
 import TicketQr from "../../components/TicketQr";
 import Title from "../../components/Title";
@@ -9,6 +10,7 @@ import { useBooking } from "../../hooks/useBooking";
 import { boardedOn, longDay, money, onDate } from "../../utils/format";
 import { MODES } from "../../utils/modes";
 import { backText, refundText } from "../../utils/refunds";
+import { halfName } from "../../utils/returnTrips";
 import { placesOf } from "../../utils/seats";
 import { arrivesText, bookingNumber, routeOf } from "../../utils/trips";
 
@@ -48,10 +50,24 @@ const NewTicket = ({ cancelled }) => (
   </div>
 );
 
+/** Each half of a return trip has its own code, so say which one this is. */
+const WhichHalf = ({ booking, other }) => (
+  <HalfNote
+    title={`This is your ${halfName(booking)}`}
+    action={
+      <Button to={`/my-bookings/${other._id}/ticket`} variant="quiet">
+        Open ticket {other.pair.leg}
+      </Button>
+    }
+  >
+    The {halfName(other)}, <HalfName booking={other} />, has its own ticket.
+  </HalfNote>
+);
+
 /** The ticket to show when boarding. It can be printed or saved as a PDF from the browser. */
 const PaidTicket = () => {
   const { user } = useAuth();
-  const { query, booking } = useBooking();
+  const { query, booking, other } = useBooking();
   const trip = booking?.ticket;
   const { state } = useLocation();
 
@@ -72,6 +88,7 @@ const PaidTicket = () => {
           ) : (
             <>
               {(state?.isChanged || state?.cancelled) && <NewTicket cancelled={state.cancelled} />}
+              {other?.status === "paid" && other.ticket && <WhichHalf booking={booking} other={other} />}
               <article className="print-exact flex flex-col gap-8 rounded-panel bg-olive p-8 text-cream max-[480px]:p-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-4">
                   <span className="font-display text-[29px] leading-none">Book Now</span>

@@ -2,11 +2,13 @@ import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import BookingBox from "../../../components/BookingBox";
 import Button from "../../../components/Button";
+import { HalfName } from "../../../components/OtherHalf";
 import QueryView from "../../../components/QueryView";
 import ChoiceCard, { ChoiceCards } from "../../../components/ChoiceCard";
 import { useChange } from "../../../hooks/useChange";
 import { getOtherTrips } from "../../../services/bookings";
 import { count, longDay, money } from "../../../utils/format";
+import { halfName } from "../../../utils/returnTrips";
 import { placesOf } from "../../../utils/seats";
 import { arrivesText, byDeparture } from "../../../utils/trips";
 import BoardingCards from "./BoardingCards";
@@ -82,6 +84,17 @@ const NewSeats = () => {
   );
 };
 
+/** Why some dates are missing: someone has to be there before they can come back. */
+const FitsOther = () => {
+  const { other } = useChange();
+  if (other?.status !== "paid" || !other.ticket) return null;
+  return (
+    <p className="max-w-[60ch]">
+      You only see trips that fit with your {halfName(other)}, <HalfName booking={other} />.
+    </p>
+  );
+};
+
 const Trips = ({ trips, more }) => {
   const { booking, trip, needsBoarding, isMoving, points } = useChange();
   const { ticket, quantity, item = "seat" } = booking;
@@ -95,6 +108,7 @@ const Trips = ({ trips, more }) => {
           Other trips from {ticket.fromLocation} to {ticket.toLocation} with {ticket.vendorName}. The price difference
           is for your {quantity > 1 ? count(quantity, item) : item}.
         </p>
+        <FitsOther />
         <ChoiceCards aria-labelledby="trips">
           {[ticket, ...trips].sort(byDeparture).map((option) => (
             <TripCard key={option._id} option={option} />
@@ -128,10 +142,13 @@ const ChangeDate = () => {
           list.length ? (
             <Trips trips={list} more={trips} />
           ) : (
-            <p className="border-t-2 border-dashed border-edge pt-5">
-              {vendorName} has no other trip from {fromLocation} to {toLocation}
-              {isOtherClass && " in the class you chose"} yet.
-            </p>
+            <div className="flex flex-col gap-3 border-t-2 border-dashed border-edge pt-5">
+              <p>
+                {vendorName} has no other trip from {fromLocation} to {toLocation}
+                {isOtherClass && " in the class you chose"} yet.
+              </p>
+              <FitsOther />
+            </div>
           )
         }
       </QueryView>

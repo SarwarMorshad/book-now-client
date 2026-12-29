@@ -6,7 +6,11 @@ const payBy = (held) => (held?.secondsLeft ? { ...held, payBy: Date.now() + held
 const withPayBy = (booking) => payBy({ ...booking, change: payBy(booking.change) });
 
 export const getMyBookings = async () => (await api.get("/bookings/my-bookings")).data.bookings.map(withPayBy);
-export const createBooking = async (booking) => withPayBy((await api.post("/bookings", booking)).data.booking);
+/** Holds the seats. Gives the new bookings: one, or with a trip `back` two. */
+export const createBooking = async (wanted) => {
+  const { booking, back } = (await api.post("/bookings", wanted)).data;
+  return [booking, back].filter(Boolean).map(withPayBy);
+};
 export const cancelBooking = (id) => api.patch(`/bookings/${id}/cancel`);
 /**
  * Cancels the whole ticket, or only some `seats`. Then the reply has the `booking` that is left. `refund` is the

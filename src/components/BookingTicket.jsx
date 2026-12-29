@@ -1,7 +1,8 @@
 import { clock, useCountdown } from "../hooks/useCountdown";
 import { money } from "../utils/format";
 import { isTripCancelled, refundText } from "../utils/refunds";
-import { seatsOf } from "../utils/seats";
+import { capital, seatsOf } from "../utils/seats";
+import { halfName } from "../utils/returnTrips";
 import { bookingNumber } from "../utils/trips";
 import Button from "./Button";
 import Status from "./Status";
@@ -35,8 +36,10 @@ const Held = ({ booking }) => {
   );
 };
 
-const Stub = ({ booking }) => {
-  if (booking.status === "held") return <Held booking={booking} />;
+const Stub = ({ booking, isHalf }) => {
+  // The two halves of a return trip have one button for both.
+  if (booking.status === "held")
+    return isHalf ? <p className="t-time">{money(booking.totalPrice)}</p> : <Held booking={booking} />;
   if (booking.status === "paid") {
     return (
       <>
@@ -65,14 +68,15 @@ const Stub = ({ booking }) => {
   );
 };
 
-/** A booking drawn as a ticket: its colour and stub follow the booking's state. */
-const BookingTicket = ({ booking }) => (
+/** A booking drawn as a ticket: its colour and stub follow the booking's state. `isHalf` when it is shown with the other half. */
+const BookingTicket = ({ booking, isHalf }) => (
   <Ticket
     trip={booking.ticket}
     kind={KIND[booking.status] ?? "off"}
+    label={isHalf && capital(halfName(booking))}
     seats={`${seatsOf(booking)}, ${bookingNumber(booking)}`}
   >
-    <Stub booking={booking} />
+    <Stub booking={booking} isHalf={isHalf} />
   </Ticket>
 );
 
