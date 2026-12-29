@@ -41,6 +41,7 @@ const SECTIONS = [
     <Points
       items={[
         "We hold your seats for 15 minutes, or until the trip leaves if that is sooner. If you don't pay in time, they go back on sale.",
+        "A return trip is two tickets with one payment. You get both trips or none. After that you can change or cancel each one on its own.",
         "The seats are yours once your payment has gone through. That is when the ticket contract begins.",
         "You see the full price before you pay. Prices are in euros, and we add no fees.",
         "Enter each passenger's name as it is on their ID. Flights through passport control also need passport numbers.",
@@ -120,7 +121,7 @@ const Terms = () => (
   <LegalPage
     title="Terms"
     intro="What you can expect from us, and what we ask of you, when you book or sell on Book Now."
-    updated="28 December 2026"
+    updated="29 December 2026"
     sections={TEST_MODE ? [PRACTICE, ...SECTIONS] : SECTIONS}
   />
 );

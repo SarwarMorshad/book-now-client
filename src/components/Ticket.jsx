@@ -5,11 +5,13 @@ import { arrivesText, countriesOf, routeOf } from "../utils/trips";
 
 /**
  * A trip drawn as a ticket. `kind` is sale, request, accepted, paid or off, and the
- * stub (children) says what can be done next.
+ * stub (children) says what can be done next. `label` says which half of a return trip it is.
  */
-const Ticket = ({ trip, kind = "sale", seats, children }) => {
+const Ticket = ({ trip, kind = "sale", seats, label, children }) => {
   const mode = MODES[trip?.transportType];
   const id = useId();
+  // Inside a return trip, which has a heading of its own.
+  const Heading = label ? "h4" : "h3";
   return (
     <article aria-labelledby={id} className={`ticket ticket-${kind}`}>
       <div className="flex w-[88px] shrink-0 flex-col gap-2">
@@ -17,10 +19,11 @@ const Ticket = ({ trip, kind = "sale", seats, children }) => {
         <p className="t-small ticket-soft">{shortDay(trip?.departureDate)}</p>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <h3 id={id} className="t-route">
+        <Heading id={id} className="t-route">
           {routeOf(trip)}
-        </h3>
+        </Heading>
         <div className="t-small ticket-soft flex flex-wrap gap-x-[18px] gap-y-1">
+          {label && <span>{label}</span>}
           {mode && (
             <span className="inline-flex items-center gap-1.5">
               <mode.Icon size={20} aria-hidden />

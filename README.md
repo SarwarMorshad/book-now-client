@@ -20,6 +20,7 @@ This is a personal project, not a real shop. The trips are examples and payments
 
 - Search trips, or look at the timetable.
 - Pick up to 10 seats on a map: bus seats, train coaches, ferry cabins, and plane rows.
+- Book a return trip in one go: two trips, one payment, two tickets.
 - Pay by card within 15 minutes, while the seats are held.
 - Get a ticket with a QR code, to print or keep on a phone.
 - Change a paid booking until 24 hours before it leaves: date, class, seats, boarding point or names, for €3 per kind of change and the price difference.
